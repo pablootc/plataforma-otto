@@ -1,0 +1,105 @@
+import Link from "next/link";
+
+// Professional SVG Icons
+const FireIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2c1 2 2 3.5 1 5.5-1 2-4 1.5-5 3.5s1 4.5 3 5c-2 1-3 2.5-3 4.5 0 2 1.5 3.5 4 3.5s4-1.5 4-3.5c0-2-1-3.5-3-4.5 2-.5 4-3 3-5s-4-1.5-5-3.5c-1-2 0-3.5 1-5.5Z"/></svg>;
+const SettingsIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>;
+const CodeIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>;
+
+export default function EstudianteDashboard() {
+  return (
+    <div className="max-w-7xl mx-auto px-6 mt-12 space-y-10">
+      
+      {/* Header Dashboard Refinado */}
+      <section className="bg-white rounded-[3rem] p-10 shadow-2xl border border-gray-100 flex flex-col md:flex-row justify-between items-center gap-8 relative overflow-hidden">
+        <div className="relative z-10">
+          <h1 className="text-5xl font-black font-[var(--font-outfit)] mb-3 tracking-tighter text-utem-dark">Mi Centro de Misiones</h1>
+          <p className="text-xl text-gray-500 font-medium max-w-lg leading-relaxed">¡Es hora de darle vida a OTTO! Completa los desafíos para ganar puntos y desbloquear niveles.</p>
+        </div>
+        <div className="flex items-center gap-6 bg-orange-50 border-4 border-white px-10 py-6 rounded-[2.5rem] shadow-xl relative z-10 animate-bounce-slow">
+          <span className="text-orange-500"><FireIcon /></span>
+          <div>
+            <p className="font-black text-orange-600/50 text-[11px] uppercase tracking-[0.2em] mb-1">Racha de Logros</p>
+            <p className="font-[var(--font-outfit)] font-black text-4xl text-orange-600">1,250 <span className="text-lg opacity-50">PTS</span></p>
+          </div>
+        </div>
+        <div className="absolute top-0 right-0 w-64 h-64 bg-utem-innova/5 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+      </section>
+
+      {/* Dashboard Grid Refinado */}
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        
+        {/* Card Armado */}
+        <Link 
+          href="/estudiante/dashboard/armado"
+          className="bg-white rounded-[3rem] p-10 shadow-xl hover:shadow-2xl transition-all border-t-[12px] border-utem-innova group flex flex-col justify-between"
+        >
+          <div>
+            <div className="w-16 h-16 bg-utem-innova/10 text-utem-innova rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+               <SettingsIcon />
+            </div>
+            <h2 className="text-3xl font-black mb-4 group-hover:text-utem-innova transition-colors tracking-tight">Manual de Armado</h2>
+            <p className="text-gray-500 mb-8 font-medium leading-relaxed text-lg">Guía visual detallada para ensamblar el hardware de tu robot OTTO.</p>
+            <div className="space-y-4 mb-4">
+              <div className="flex items-center justify-between text-xs font-black uppercase tracking-widest text-gray-400">
+                 <span>Progreso Local</span>
+                 <span>66%</span>
+              </div>
+              <div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
+                 <div className="bg-utem-innova h-full w-[66%] rounded-full"></div>
+              </div>
+            </div>
+          </div>
+          <div className="mt-8 bg-utem-innova text-white font-black py-4 rounded-2xl text-center uppercase tracking-widest text-[11px] group-hover:translate-y-[-5px] transition-transform shadow-lg shadow-utem-innova/30">
+            Continuar Guía
+          </div>
+        </Link>
+
+        {/* Card Código */}
+        <Link 
+          href="/estudiante/dashboard/codigo"
+          className="bg-white rounded-[3rem] p-10 shadow-xl hover:shadow-2xl transition-all border-t-[12px] border-utem-green group flex flex-col justify-between"
+        >
+          <div>
+            <div className="w-16 h-16 bg-utem-green/10 text-utem-green rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+               <CodeIcon />
+            </div>
+            <h2 className="text-3xl font-black mb-4 group-hover:text-utem-green transition-colors tracking-tight">Zona de Programación</h2>
+            <p className="text-gray-500 mb-8 font-medium leading-relaxed text-lg">Editor visual basado en bloques para crear la lógica de tu robot.</p>
+            <div className="flex flex-wrap gap-2 mb-4">
+               {["Lógica", "Sensores", "Motores"].map(tag => (
+                 <span key={tag} className="bg-gray-50 text-gray-400 border border-gray-200 px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest">{tag}</span>
+               ))}
+            </div>
+          </div>
+          <div className="mt-8 bg-utem-green text-white font-black py-4 rounded-2xl text-center uppercase tracking-widest text-[11px] group-hover:translate-y-[-5px] transition-transform shadow-lg shadow-utem-green/30">
+            Abrir Editor Blockly
+          </div>
+        </Link>
+
+        {/* Card Recompensas Refinado */}
+        <div className="bg-white rounded-[3rem] p-10 shadow-xl border border-gray-100 flex flex-col">
+          <h2 className="text-3xl font-black mb-8 tracking-tight">Mis Insignias</h2>
+          <div className="flex-1 grid grid-cols-2 gap-4">
+             <div className="bg-gray-50 p-6 rounded-[2.5rem] border border-gray-100 flex flex-col items-center justify-center text-center hover:bg-white hover:shadow-md transition-all group">
+                <div className="w-14 h-14 bg-yellow-400 text-white rounded-2xl flex items-center justify-center mb-3 shadow-lg group-hover:rotate-12 transition-transform">
+                   <FireIcon />
+                </div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Constructor</span>
+             </div>
+             <div className="bg-gray-50 p-6 rounded-[2.5rem] border border-gray-100 flex flex-col items-center justify-center text-center opacity-40 grayscale">
+                <div className="w-14 h-14 bg-gray-200 text-white rounded-2xl flex items-center justify-center mb-3 shadow-inner">
+                   <CodeIcon />
+                </div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Master Code</span>
+             </div>
+          </div>
+          <div className="mt-8 pt-6 border-t border-gray-100">
+             <p className="text-center font-black text-[12px] text-utem-dark uppercase tracking-[0.2em] mb-4">Nivel Actual: <span className="text-utem-innova">Explorador</span></p>
+             <div className="w-full bg-gray-100 h-2 rounded-full"><div className="w-1/3 bg-utem-innova h-full rounded-full"></div></div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  );
+}
