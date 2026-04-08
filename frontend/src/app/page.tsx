@@ -92,14 +92,19 @@ export default function Home() {
           INNOVA<span className="text-utem-green ml-1 bg-white px-2 py-0.5 rounded-lg shadow-inner">UTEM</span>
         </div>
         <div className="hidden md:flex gap-6 items-center">
-          <Link href="/estudiante" className="text-white/80 hover:text-white hover:scale-105 text-[15px] font-bold transition-all">
-            Estudiantes
+          {/* LOW PRIORITY: Gestión Hub - Muy Discreto */}
+          <Link href="/administrador" className="text-white/50 hover:text-white/80 text-[11px] uppercase tracking-widest font-semibold transition-all hidden lg:flex items-center px-3 py-1 rounded hover:bg-white/10">
+            Hub
           </Link>
-          <Link href="/profesor" className="text-white/80 hover:text-white hover:scale-105 text-[15px] font-bold transition-all">
+          
+          {/* SECONDARY FOCUS: Profesores - Texto Neutral */}
+          <Link href="/profesor" className="text-white/70 hover:text-white hover:scale-105 text-[14px] font-semibold transition-all">
             Profesores
           </Link>
-          <Link href="/administrador" className="bg-utem-green border-b-4 border-[#008f5a] hover:translate-y-1 hover:border-b-0 text-white text-[13px] uppercase tracking-wider font-black px-6 py-3 rounded-xl shadow-md transition-all hidden lg:flex items-center">
-            Gestión Hub
+          
+          {/* PRIMARY FOCUS: Estudiantes - Destacado en Verde */}
+          <Link href="/estudiante" className="bg-utem-green border-b-4 border-[#5a9a1a] hover:translate-y-1 hover:border-b-0 text-white text-[13px] uppercase tracking-wider font-black px-6 py-3 rounded-xl shadow-md transition-all flex items-center">
+            Estudiantes
           </Link>
         </div>
       </nav>
