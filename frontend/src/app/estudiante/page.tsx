@@ -69,17 +69,11 @@ export default function EstudiantePage() {
 
           <div className="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t-2 border-dashed border-utem-dark/10">
             <h3 className="text-sm sm:text-lg font-bold text-utem-dark/50 mb-3 sm:mb-4 uppercase tracking-widest px-1">
-              ¿A qué nivel de misión vas?
+              Nivel de misión
             </h3>
             <div className="flex flex-wrap justify-center gap-2 sm:gap-4">
-              <div className="bg-orange-100 text-orange-600 px-4 py-2.5 sm:px-6 sm:py-3 rounded-full font-bold text-sm sm:text-lg shadow-sm border-2 border-orange-200 min-h-[44px] flex items-center">
-                Parvularia
-              </div>
-              <div className="bg-blue-100 text-blue-600 px-4 py-2.5 sm:px-6 sm:py-3 rounded-full font-bold text-sm sm:text-lg shadow-sm border-2 border-blue-200 min-h-[44px] flex items-center">
-                Básica Inicial
-              </div>
-              <div className="bg-purple-100 text-purple-600 px-4 py-2.5 sm:px-6 sm:py-3 rounded-full font-bold text-sm sm:text-lg shadow-sm border-2 border-purple-200 min-h-[44px] flex items-center">
-                Básica Media
+              <div className="bg-utem-innova/15 text-utem-innova px-4 py-2.5 sm:px-6 sm:py-3 rounded-full font-bold text-sm sm:text-lg shadow-sm border-2 border-utem-innova/30 min-h-[44px] flex items-center">
+                Sexto año
               </div>
             </div>
           </div>

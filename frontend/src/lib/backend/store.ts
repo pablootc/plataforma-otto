@@ -39,15 +39,15 @@ export interface AuditLog {
 }
 
 const users: User[] = [
-  { id: 1, name: "Juan Perez", email: "p1@correo.cl", role: "Profesor", school: "Liceo Bicentenario Renca", status: "Activo" },
+  { id: 1, name: "Juan Perez", email: "p1@correo.cl", role: "Profesor", school: "Colegio Piloto Central", status: "Activo" },
   { id: 2, name: "Maria Garcia", email: "m.garcia@utem.cl", role: "Admin", school: "UTEM - Innova", status: "Activo" },
   { id: 3, name: "Pedro Soto", email: "psoto@colegio.cl", role: "Profesor", school: "Escuela Capitan Pastene", status: "Pendiente" },
-  { id: 4, name: "Fernanda Rojas", email: "frojas@renca.cl", role: "Agente Municipal", school: "Municipalidad de Renca", status: "Activo" },
+  { id: 4, name: "Fernanda Rojas", email: "frojas@redpiloto.org", role: "Agente Municipal", school: "Red territorial piloto", status: "Activo" },
 ];
 
 const kits: Kit[] = [
-  { id: "RC-1201", type: "OTTO DIY", school: "Liceo Bicentenario Renca", teacher: "Juan Perez", status: "Activo" },
-  { id: "RC-1202", type: "OTTO DIY", school: "Liceo Bicentenario Renca", teacher: "Juan Perez", status: "Activo" },
+  { id: "RC-1201", type: "OTTO DIY", school: "Colegio Piloto Central", teacher: "Juan Perez", status: "Activo" },
+  { id: "RC-1202", type: "OTTO DIY", school: "Colegio Piloto Central", teacher: "Juan Perez", status: "Activo" },
   { id: "RC-1301", type: "OTTO Humanoid", school: "UTEM HUB", teacher: "Maria Garcia", status: "En Bodega" },
   { id: "RC-1404", type: "OTTO DIY", school: "Escuela Capitan Pastene", teacher: "Pedro Soto", status: "Mantenimiento" },
 ];
@@ -59,7 +59,7 @@ const resources: Resource[] = [
     type: "PDF",
     size: "4.2 MB",
     date: "2026-03-15",
-    level: "Basica Inicial",
+    level: "Sexto año",
     category: "armado",
     downloads: 1250,
   },
@@ -79,7 +79,7 @@ const resources: Resource[] = [
     type: "MP4",
     size: "45 MB",
     date: "2026-03-25",
-    level: "Basica Media",
+    level: "Sexto año",
     category: "tutorial",
     downloads: 356,
   },
@@ -89,7 +89,7 @@ const resources: Resource[] = [
     type: "PDF",
     size: "3.5 MB",
     date: "2026-03-28",
-    level: "Basica Media",
+    level: "Sexto año",
     category: "codigo",
     downloads: 640,
   },
@@ -159,7 +159,7 @@ export function getTeacherDashboard(): {
     globalProgress: 65,
     aiOnline: true,
     rows: [
-      { school: "Liceo Bicentenario Renca", course: "6to Basico A", kitHash: "RC-BN-01-30", progress: 80 },
+      { school: "Colegio Piloto Central", course: "Sexto A", kitHash: "RC-BN-01-30", progress: 80 },
       { school: "Escuela Capitan Pastene", course: "Taller Extra", kitHash: "RC-CP-10-24", progress: 35 },
     ],
   };
@@ -170,7 +170,7 @@ export function getMunicipalTelemetry(): {
 } {
   return {
     stats: [
-      { label: "Kits en Comuna", value: "1,248", tone: "dark" },
+      { label: "Kits en red", value: "1,248", tone: "dark" },
       { label: "Promedio Progreso", value: "72%", tone: "green" },
       { label: "Colegios Activos", value: "12", tone: "innova" },
     ],
@@ -219,8 +219,13 @@ export function getChatbotReply(prompt: string): string {
   return "Te recomiendo iniciar con una actividad corta de armado y cerrar con una pregunta guia: que cambio haria tu robot para mejorar?";
 }
 
-export function registerChat(profesorId: string, prompt: string): { reply: string } {
-  const reply = getChatbotReply(prompt);
-  pushAudit(profesorId, "Consulta al asistente IA");
+export function registerChat(
+  profesorId: string,
+  prompt: string,
+  options?: { fixedReply?: string; auditDetail?: string },
+): { reply: string } {
+  const reply = options?.fixedReply ?? getChatbotReply(prompt);
+  const action = options?.auditDetail ?? "Consulta al asistente IA";
+  pushAudit(profesorId, action);
   return { reply };
 }

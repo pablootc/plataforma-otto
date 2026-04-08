@@ -13,8 +13,9 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "Mi Primer Robot | Innova UTEM Renca",
-  description: "Acercando la tecnología y la robótica a los niños de Renca. Un programa de Innova UTEM para fomentar la educación STEAM, la creatividad y el futuro digital.",
+  title: "Mi Primer Robot | Innova UTEM",
+  description:
+    "Plataforma educativa con robótica OTTO para estudiantes de sexto año. Programa Innova UTEM: STEAM, creatividad y pensamiento computacional.",
 };
 
 export const viewport: Viewport = {

@@ -39,8 +39,8 @@ export default function TelemetriaPage() {
     <div className="p-8 md:p-12 space-y-12">
       <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
         <div>
-          <h1 className="text-4xl font-black font-[var(--font-outfit)] mb-2 tracking-tighter uppercase text-utem-dark">Telemetría Municipal</h1>
-          <p className="text-gray-400 font-bold uppercase tracking-widest text-[11px]">Consolidado de datos del ecosistema OTTO en Renca</p>
+          <h1 className="text-4xl font-black font-[var(--font-outfit)] mb-2 tracking-tighter uppercase text-utem-dark">Telemetría de red</h1>
+          <p className="text-gray-400 font-bold uppercase tracking-widest text-[11px]">Consolidado de datos del ecosistema OTTO en la red piloto</p>
         </div>
         <div className="flex bg-white rounded-2xl border border-gray-100 p-2 shadow-sm">
            <div className="px-4 py-2 text-xs font-black text-utem-innova uppercase tracking-widest">Periodo: Mensual</div>
@@ -68,7 +68,7 @@ export default function TelemetriaPage() {
           </div>
           <h2 className="text-3xl font-black text-utem-dark mb-4 tracking-tight uppercase">Visualización Comunitaria</h2>
           <p className="font-bold text-gray-400 max-w-sm mx-auto leading-relaxed text-lg uppercase tracking-widest text-[11px]">
-            Integración de mapas de calor y gráficas de uso en tiempo real para reportes municipales.
+            Integración de mapas de calor y gráficas de uso en tiempo real para reportes institucionales.
           </p>
           <div className="mt-10 flex gap-4 justify-center">
              <button className="bg-utem-dark text-white font-black px-10 py-4 rounded-2xl hover:bg-black transition-all shadow-xl hover:-translate-y-1 uppercase tracking-widest text-[11px] flex items-center gap-2">

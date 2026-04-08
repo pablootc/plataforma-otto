@@ -20,7 +20,7 @@ export default function ProfesorDashboardLayout({
     { name: "Panel de Cursos", href: "/profesor/dashboard", icon: <CoursesIcon /> },
     { name: "Recursos Pedagógicos", href: "/profesor/dashboard/recursos", icon: <ResourceIcon /> },
     { name: "Chatbot Assistant", href: "/profesor/dashboard/chatbot", icon: <BotIcon />, beta: true },
-    { name: "Telemetría Municipal", href: "/profesor/dashboard/telemetria", icon: <MultiIcon /> },
+    { name: "Telemetría de red", href: "/profesor/dashboard/telemetria", icon: <MultiIcon /> },
   ];
 
   return (
@@ -61,7 +61,7 @@ export default function ProfesorDashboardLayout({
         <div className="mt-auto bg-white/5 p-5 rounded-[2rem] border border-white/5">
           <div className="text-sm mb-4">
             <span className="font-black block text-gray-200">Prof. Juan Pérez</span>
-            <span className="text-white/40 text-xs font-medium">Liceo Bicentenario Renca</span>
+            <span className="text-white/40 text-xs font-medium">Escuela piloto</span>
           </div>
           <Link href="/profesor" className="block text-center bg-red-500/10 hover:bg-red-500/20 text-red-400 font-black py-2.5 rounded-xl text-xs uppercase tracking-widest transition-all">
             Cerrar Sesión

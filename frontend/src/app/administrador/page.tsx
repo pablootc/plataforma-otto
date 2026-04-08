@@ -30,7 +30,7 @@ export default function AdministradorPage() {
             Gestión Central<br/> Plataforma
           </h1>
           <p className="text-white/80 text-lg font-medium leading-relaxed max-w-sm">
-            Control de usuarios, asignación de Kits OTTO, auditoría del sistema y revisión del dashboard de métricas municipales para Renca.
+            Control de usuarios, asignación de Kits OTTO, auditoría del sistema y revisión del dashboard de métricas de la red piloto.
           </p>
         </div>
 

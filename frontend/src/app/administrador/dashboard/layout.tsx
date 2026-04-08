@@ -67,7 +67,7 @@ export default function AdminDashboardLayout({
           <div className="mt-10 bg-utem-innova/5 border-2 border-dashed border-utem-innova/20 rounded-[2.5rem] p-6">
              <h4 className="font-black text-utem-innova text-sm uppercase mb-2">Ayuda Administrador</h4>
              <p className="text-xs text-utem-dark/60 font-medium leading-relaxed">
-                Recuerda que todas las acciones son registradas bajo cumplimiento de Ley 21.719 en el Hub Municipal.
+                Recuerda que todas las acciones quedan registradas según la política de datos y auditoría del Hub.
              </p>
           </div>
         </aside>

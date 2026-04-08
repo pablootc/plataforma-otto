@@ -43,7 +43,7 @@ export default function UsuariosPage() {
           name: `Nuevo Usuario ${random}`,
           email: `nuevo${random}@correo.cl`,
           role: "Profesor",
-          school: "Liceo Bicentenario Renca",
+          school: "Colegio Piloto Central",
         }),
       });
       if (!response.ok) throw new Error("failed");

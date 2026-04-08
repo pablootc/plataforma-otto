@@ -42,7 +42,7 @@ export default function AuditoriaPage() {
         <div className="absolute top-0 right-0 p-4 text-white/5 group-hover:text-white/10 transition-colors"><TerminalIcon /></div>
         <div className="font-mono text-[13px] text-utem-green space-y-2 relative z-10">
           <p className="flex gap-4"><span className="opacity-40">::</span> [AUTH_MODULE] :: Database Connection: STABLE</p>
-          <p className="flex gap-4"><span className="opacity-40">::</span> [OTTO_BLOCKLY] :: Syncing with Comuna RENCA...</p>
+          <p className="flex gap-4"><span className="opacity-40">::</span> [OTTO_BLOCKLY] :: Syncing with red piloto...</p>
           <p className="flex gap-4 text-utem-innova"><span className="opacity-40">::</span> [CRITICAL] :: 128 New Hashes Provisioned Successfully.</p>
         </div>
       </div>

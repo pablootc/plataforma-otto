@@ -93,7 +93,7 @@ export default function AdministradorDashboard() {
              </div>
              <div className="flex gap-4">
                <span className="text-utem-innova font-black opacity-40">[&gt;]</span>
-               <span>BATCH 09/25 [RC-1301_1400] :: <span className="text-gray-400 font-bold uppercase">En Stock Cubierto</span> - Hub Municipal</span>
+               <span>BATCH 09/25 [RC-1301_1400] :: <span className="text-gray-400 font-bold uppercase">En Stock Cubierto</span> - Hub Innova</span>
              </div>
            </div>
         </div>
