@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { HeadInterior } from "@/components/otto/HeadInterior";
 
 // Parts of the shell
 type OTTO_PART = "head" | "body" | "legs" | "feet" | null;
@@ -11,7 +12,7 @@ type INTERNAL_COMP = "nano" | "ultrasonic" | "servo_body" | "servo_feet" | null;
 const COMPONENT_INFO = {
   head_shell: {
     title: "Carcasa Superior (Cabeza)",
-    desc: "Pieza impresa en 3D que aloja los componentes lógicos. Haz clic para abrirla y ver el interior."
+    desc: "Pieza impresa en 3D que aloja los componentes lógicos. Haz clic para abrirla y ver el interior: placa, tornillos, cableado, Arduino Nano y sensor ultrasonido montados."
   },
   body_shell: {
     title: "Chasis Central (Cuerpo)",
@@ -70,6 +71,23 @@ export default function Home() {
     setActiveComp(comp);
   };
 
+  const closeZoom = useCallback(() => {
+    setActivePart(null);
+    setActiveComp(null);
+  }, []);
+
+  useEffect(() => {
+    if (!activePart && !activeComp) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeZoom();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activePart, activeComp, closeZoom]);
+
   // Determine what text to show
   let currentTitle = "PLATAFORMA OTTO";
   let currentDesc = "Haz clic en las piezas de nuestro robot interactivo para aplicar zoom y descubrir sus componentes electrónicos internos.";
@@ -84,10 +102,17 @@ export default function Home() {
   }
 
   return (
-    <div className="font-[var(--font-inter)] min-h-screen bg-gray-50 text-utem-dark overflow-hidden selection:bg-utem-light selection:text-white flex flex-col">
+    <div className="font-[var(--font-inter)] flex min-h-screen flex-col overflow-x-hidden overflow-y-auto bg-gray-50 text-utem-dark selection:bg-utem-light selection:text-white">
       
-      {/* Navbar Sólido Institucional */}
-      <nav className="w-full px-6 py-5 md:px-12 flex justify-between items-center relative z-50 bg-utem-dark shadow-xl border-b-[6px] border-utem-green">
+      {/* Navbar: se oculta al abrir la cabeza para ganar altura útil */}
+      <nav
+        aria-hidden={activePart === "head"}
+        className={`relative z-50 flex w-full shrink-0 items-center justify-between border-utem-green bg-utem-dark shadow-xl transition-all duration-500 ease-out md:px-12 ${
+          activePart === "head"
+            ? "pointer-events-none h-0 min-h-0 overflow-hidden border-0 p-0 opacity-0"
+            : "border-b-[6px] px-6 py-5 opacity-100"
+        }`}
+      >
         <Link
           href="/"
           className="font-[var(--font-outfit)] text-3xl font-black text-white tracking-tighter drop-shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-utem-green focus-visible:ring-offset-2 focus-visible:ring-offset-utem-dark rounded-lg transition-opacity hover:opacity-90"
@@ -113,22 +138,38 @@ export default function Home() {
       </nav>
 
       {/* Main Interactive Area - Occupying Full Space */}
-      <main className="flex-1 relative w-full h-full flex items-center justify-center p-6 md:p-12 z-10">
-        
+      <main
+        className={`relative z-10 flex min-h-0 w-full flex-1 p-6 md:p-12 ${
+          activePart === "head"
+            ? "min-h-screen items-start justify-center overflow-visible pt-6 pb-16 sm:min-h-[100dvh] sm:pt-8 sm:pb-20"
+            : "items-center justify-center"
+        }`}
+      >
+        {/* Cerrar zoom al clic fuera del robot (por encima del fondo, debajo de robot y paleta) */}
+        {activePart && (
+          <button
+            type="button"
+            aria-label="Cerrar vista ampliada"
+            className="fixed inset-0 z-[25] cursor-default border-0 bg-black/15 p-0"
+            onClick={closeZoom}
+          />
+        )}
+
         {/* Background Circle to anchor the visual weight */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70vw] h-[70vw] max-w-[800px] max-h-[800px] bg-white rounded-full shadow-[0_20px_80px_-15px_rgba(0,0,0,0.05)] flex items-end justify-center pb-12 z-0 border border-gray-100">
-           {/* Color Palette Inside the Circle */}
-           <div className="flex gap-4 px-6 py-3 rounded-full bg-gray-50/80 backdrop-blur z-50">
-                <span className="text-sm font-bold text-gray-400 mr-1 flex items-center">Color:</span>
-                {COLORS.map((color) => (
-                  <button
-                    key={color.name}
-                    onClick={() => setOttoColor(color)}
-                    className={`w-6 h-6 rounded-full shadow-inner transition-transform hover:scale-110 active:scale-95 border-2 ${color.bg} ${ottoColor.name === color.name ? 'ring-2 ring-offset-2 ring-gray-300 border-white scale-110' : 'border-transparent'}`}
-                    title={color.name}
-                  />
-                ))}
-            </div>
+        <div className="absolute top-1/2 left-1/2 z-0 h-[70vw] w-[70vw] max-h-[800px] max-w-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gray-100 bg-white shadow-[0_20px_80px_-15px_rgba(0,0,0,0.05)]" />
+
+        {/* Paleta fuera del círculo para que siga por encima del backdrop al hacer zoom */}
+        <div className="pointer-events-auto absolute bottom-[max(1.25rem,6svh)] left-1/2 z-[45] flex -translate-x-1/2 gap-4 rounded-full bg-gray-50/90 px-6 py-3 shadow-md backdrop-blur">
+          <span className="mr-1 flex items-center text-sm font-bold text-gray-400">Color:</span>
+          {COLORS.map((color) => (
+            <button
+              key={color.name}
+              type="button"
+              onClick={() => setOttoColor(color)}
+              className={`h-6 w-6 rounded-full border-2 shadow-inner transition-transform hover:scale-110 active:scale-95 ${color.bg} ${ottoColor.name === color.name ? "scale-110 border-white ring-2 ring-gray-300 ring-offset-2" : "border-transparent"}`}
+              title={color.name}
+            />
+          ))}
         </div>
 
         {/* Dynamic Text Panel - Left Side Floating */}
@@ -142,7 +183,7 @@ export default function Home() {
              </p>
 {/* Return button if zoomed */}
 {activePart && (
-             <button onClick={() => {setActivePart(null); setActiveComp(null);}} className="mt-8 pointer-events-auto bg-gray-200 hover:bg-gray-300 text-gray-600 font-bold px-6 py-2 rounded-full transition-colors text-sm uppercase tracking-wide flex items-center gap-2">
+             <button type="button" onClick={closeZoom} className="mt-8 pointer-events-auto bg-gray-200 hover:bg-gray-300 text-gray-600 font-bold px-6 py-2 rounded-full transition-colors text-sm uppercase tracking-wide flex items-center gap-2">
                ← Alejar Zoom
              </button>
 )}
@@ -151,13 +192,22 @@ export default function Home() {
 
         {/* Big Interactive OTTO Robot */}
         {/* When activePart is selected, we scale up massively and shift to center */}
-        <div className={`relative z-20 flex flex-col items-center transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] origin-center
-            ${activePart ? "scale-[1.8] md:scale-[2.4] lg:scale-[2.8]" : "scale-100 md:scale-110 lg:scale-[1.3] hover:scale-[1.35]"} 
-            ${activePart === 'head' ? 'translate-y-[25%]' : ''}
-            ${activePart === 'body' ? 'translate-y-[5%]' : ''}
-            ${activePart === 'legs' ? 'translate-y-[-20%]' : ''}
-            ${activePart === 'feet' ? 'translate-y-[-40%]' : ''}
-        `}>
+        <div
+          className={`relative z-[30] flex flex-col items-center transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] ${
+            activePart === "head" ? "origin-top" : "origin-center"
+          }
+            ${
+              activePart === "head"
+                ? "translate-y-0 scale-[1.08] max-[380px]:scale-100 md:scale-[1.5] lg:scale-[1.72]"
+                : activePart
+                  ? "scale-[1.45] max-[380px]:scale-[1.2] md:scale-[2.2] lg:scale-[2.6]"
+                  : "scale-100 md:scale-110 lg:scale-[1.3] hover:scale-[1.35]"
+            }
+            ${activePart === "body" ? "translate-y-[5%]" : ""}
+            ${activePart === "legs" ? "translate-y-[-20%]" : ""}
+            ${activePart === "feet" ? "translate-y-[-40%]" : ""}
+        `}
+        >
           
            {/** HEAD SECTION **/}
            <div className={`relative flex flex-col items-center z-30 transition-transform duration-700
@@ -165,49 +215,48 @@ export default function Home() {
            `}>
              <div 
                onClick={() => handleShellClick("head")}
-               className={`w-64 h-36 rounded-t-[2.5rem] flex items-end justify-center pb-4 transition-all duration-[800ms] cursor-pointer shadow-xl relative preserve-3d
+               className={`w-64 h-36 rounded-t-[2.5rem] flex items-end justify-center pb-4 transition-all duration-[800ms] cursor-pointer shadow-xl relative preserve-3d overflow-visible
                  ${ottoColor.bg} 
-                 ${activePart === "head" ? "h-48 rounded-b-[2.5rem] bg-opacity-10 border-4 border-dashed border-gray-400 shadow-none -translate-y-4" : ""}
+                 ${activePart === "head" ? "min-h-[22rem] h-auto rounded-b-[2.5rem] bg-opacity-10 border-4 border-dashed border-gray-400 py-3 pt-4 shadow-none sm:min-h-[23rem] md:min-h-[24rem]" : ""}
                `}
              >
-                {/* INNARDS OF THE HEAD */}
-                <div className={`absolute inset-0 flex items-center justify-center p-4 transition-opacity duration-500 ${activePart === 'head' ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                   {/* Arduino Nano Mock */}
-                   <div 
-                     onClick={(e) => handleCompClick(e, "nano")}
-                     className={`w-28 h-20 bg-[#00979C] rounded-lg shadow-xl border-b-4 border-[#007b7f] flex flex-col items-center justify-center cursor-pointer transition-transform hover:scale-110
-                       ${activeComp === 'nano' ? 'ring-2 ring-white scale-110 shadow-[0_0_30px_#00979C]' : ''}
-                     `}
-                   >
-                      <div className="w-16 h-4 bg-gray-900 mb-2 rounded flex gap-1 px-1 items-center justify-between">
-                         {[...Array(8)].map((_, i) => <div key={i} className="w-1 h-3 bg-gray-400 rounded-sm"></div>)}
-                      </div>
-                      <span className="text-white text-[8px] font-black tracking-widest uppercase">Arduino Nano</span>
-                   </div>
+                {/* Interior: placa, tornillos, cables, Nano y HC-SR04 */}
+                <div
+                  className={`absolute inset-0 flex items-start justify-center overflow-visible px-1 pb-2 pt-3 transition-opacity duration-500 max-[380px]:px-0.5 max-[380px]:pt-2 sm:px-4 sm:pb-4 sm:pt-5 ${
+                    activePart === "head" ? "opacity-100" : "pointer-events-none opacity-0"
+                  }`}
+                >
+                  <HeadInterior activeComp={activeComp} onCompClick={handleCompClick} />
                 </div>
 
-                {/* EYES (Ultrasonic) - Normal State vs Zoom State */}
-                <div 
-                  onClick={(e) => { 
-                    if(activePart === 'head') { handleCompClick(e, "ultrasonic"); } 
-                    else { e.stopPropagation(); handleShellClick("head"); setActiveComp("ultrasonic"); }
-                  }}
-                  className={`absolute top-8 left-1/2 -translate-x-1/2 flex gap-4 p-2 transition-all duration-500 cursor-pointer
-                     ${activePart === 'head' ? 'top-auto bottom-2 scale-75 bg-gray-200 rounded-3xl drop-shadow-xl border-2 border-gray-400' : 'bg-white/10 rounded-2xl drop-shadow-lg backdrop-blur-sm border border-white/20 hover:scale-110'}
-                     ${activeComp === 'ultrasonic' ? 'ring-2 ring-blue-500 bg-gray-300 scale-90' : ''}
-                  `}
-                >
-                  <div className="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center shadow-inner border-[3px] border-gray-300 relative">
-                     <div className="w-8 h-8 bg-gray-900 rounded-full flex items-center justify-center">
-                       <div className={`w-3 h-3 rounded-full bg-white/20 transition-colors ${activeComp === 'ultrasonic' ? 'bg-red-500 shadow-[0_0_10px_red]' : ''}`}></div>
-                     </div>
+                {/* Ojos (ultrasonido) solo con cabeza cerrada; con cabeza abierta se usa el módulo dentro de HeadInterior */}
+                {activePart !== "head" && (
+                  <div
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleShellClick("head");
+                      setActiveComp("ultrasonic");
+                    }}
+                    className={`absolute top-8 left-1/2 flex -translate-x-1/2 cursor-pointer gap-4 rounded-2xl border border-white/20 bg-white/10 p-2 shadow-lg backdrop-blur-sm transition-all duration-500 hover:scale-110 ${
+                      activeComp === "ultrasonic" ? "ring-2 ring-blue-500" : ""
+                    }`}
+                  >
+                    <div className="relative flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-gray-300 bg-gray-100 shadow-inner">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-900">
+                        <div
+                          className={`h-3 w-3 rounded-full transition-colors ${activeComp === "ultrasonic" ? "bg-red-500 shadow-[0_0_10px_#ef4444]" : "bg-white/20"}`}
+                        />
+                      </div>
+                    </div>
+                    <div className="relative flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-gray-300 bg-gray-100 shadow-inner">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-900">
+                        <div
+                          className={`h-3 w-3 rounded-full transition-colors ${activeComp === "ultrasonic" ? "bg-blue-500 shadow-[0_0_10px_#3b82f6]" : "bg-white/20"}`}
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <div className="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center shadow-inner border-[3px] border-gray-300 relative">
-                     <div className="w-8 h-8 bg-gray-900 rounded-full flex items-center justify-center">
-                       <div className={`w-3 h-3 rounded-full bg-white/20 transition-colors ${activeComp === 'ultrasonic' ? 'bg-blue-500 shadow-[0_0_10px_blue]' : ''}`}></div>
-                     </div>
-                  </div>
-                </div>
+                )}
              </div>
            </div>
 
