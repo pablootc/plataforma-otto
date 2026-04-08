@@ -62,6 +62,25 @@ export default function ArmadoPage() {
         </p>
       </header>
 
+      <section className="w-full mb-10 flex flex-col items-center gap-4" aria-label="Folleto en PDF">
+        <a
+          href="/recursos/MPR_triptico_progr_ver2.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 bg-utem-green text-white font-black py-4 px-10 rounded-3xl hover:opacity-90 uppercase tracking-widest text-xs shadow-xl transition-transform hover:scale-[1.02]"
+        >
+          Descargar folleto (PDF)
+        </a>
+        <p className="text-sm text-gray-500 font-medium text-center max-w-xl">
+          Folleto del programa Mi Primer Robot. Ábrelo en otra pestaña o revísalo aquí en pantallas grandes.
+        </p>
+        <iframe
+          title="Folleto Mi Primer Robot (PDF)"
+          src="/recursos/MPR_triptico_progr_ver2.pdf"
+          className="hidden lg:block w-full min-h-[600px] max-w-4xl rounded-3xl border border-gray-200 shadow-lg"
+        />
+      </section>
+
       <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-10 items-stretch">
         <div className="bg-white rounded-[4rem] p-14 shadow-2xl border-4 border-white ring-1 ring-gray-100 flex items-center justify-center min-h-[400px] overflow-hidden group relative">
            <div className={`transition-all duration-700 w-full max-w-[400px]`}>
