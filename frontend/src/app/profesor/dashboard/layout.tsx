@@ -27,9 +27,12 @@ export default function ProfesorDashboardLayout({
     <div className="min-h-screen bg-gray-50 font-[var(--font-inter)] text-utem-dark flex flex-col lg:flex-row">
       {/* Sidebar Docente */}
       <aside className="w-full lg:w-72 bg-utem-dark text-white p-6 flex flex-col min-h-screen sticky top-0 z-50 shadow-2xl">
-        <div className="font-[var(--font-outfit)] text-2xl font-black text-white tracking-tighter mb-10 flex items-center gap-2">
-           INNOVA<span className="text-utem-green">UTEM</span>
-        </div>
+        <Link
+          href="/"
+          className="font-[var(--font-outfit)] text-2xl font-black text-white tracking-tighter mb-10 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-utem-green focus-visible:ring-offset-2 focus-visible:ring-offset-utem-dark rounded-lg transition-opacity hover:opacity-90"
+        >
+          INNOVA<span className="text-utem-green">UTEM</span>
+        </Link>
         
         <div className="mb-6">
           <p className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-4">Módulo de Docencia</p>

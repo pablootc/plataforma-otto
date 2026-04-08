@@ -21,9 +21,12 @@ export default function ProfesorPage() {
   return (
     <div className="font-[var(--font-inter)] min-h-screen bg-white text-utem-dark flex flex-col md:flex-row">
       <div className="w-full md:w-5/12 bg-utem-innova p-10 flex flex-col justify-between relative overflow-hidden">
-        <div className="relative z-10 font-[var(--font-outfit)] text-2xl font-black text-white tracking-tighter">
+        <Link
+          href="/"
+          className="relative z-10 font-[var(--font-outfit)] text-2xl font-black text-white tracking-tighter focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-utem-innova rounded-lg transition-opacity hover:opacity-90 inline-block"
+        >
           INNOVA<span className="text-utem-green ml-1 rounded-sm">UTEM</span>
-        </div>
+        </Link>
         
         <div className="relative z-10 my-16">
           <h1 className="font-[var(--font-outfit)] text-4xl md:text-5xl text-white font-black leading-tight mb-4">

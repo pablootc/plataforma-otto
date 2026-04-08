@@ -88,9 +88,12 @@ export default function Home() {
       
       {/* Navbar Sólido Institucional */}
       <nav className="w-full px-6 py-5 md:px-12 flex justify-between items-center relative z-50 bg-utem-dark shadow-xl border-b-[6px] border-utem-green">
-        <div className="font-[var(--font-outfit)] text-3xl font-black text-white tracking-tighter drop-shadow-md">
+        <Link
+          href="/"
+          className="font-[var(--font-outfit)] text-3xl font-black text-white tracking-tighter drop-shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-utem-green focus-visible:ring-offset-2 focus-visible:ring-offset-utem-dark rounded-lg transition-opacity hover:opacity-90"
+        >
           INNOVA<span className="text-utem-green ml-1 bg-white px-2 py-0.5 rounded-lg shadow-inner">UTEM</span>
-        </div>
+        </Link>
         <div className="hidden md:flex gap-6 items-center">
           {/* LOW PRIORITY: Gestión Hub - Muy Discreto */}
           <Link href="/administrador" className="text-white/50 hover:text-white/80 text-[11px] uppercase tracking-widest font-semibold transition-all hidden lg:flex items-center px-3 py-1 rounded hover:bg-white/10">

@@ -26,9 +26,12 @@ export default function EstudianteDashboardLayout({
       {/* Top Navigation for Students */}
       <nav className="bg-white shadow-xl px-6 py-4 flex justify-between items-center sticky top-0 z-50 border-b-2 border-gray-100">
         <div className="flex items-center gap-10">
-          <div className="font-[var(--font-outfit)] text-2xl font-black text-utem-dark tracking-tighter flex items-center gap-2">
+          <Link
+            href="/"
+            className="font-[var(--font-outfit)] text-2xl font-black text-utem-dark tracking-tighter flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-utem-green focus-visible:ring-offset-2 focus-visible:ring-offset-white rounded-lg transition-opacity hover:opacity-90"
+          >
             INNOVA<span className="text-utem-green bg-gray-50 px-2 py-0.5 rounded-lg shadow-inner">UTEM</span>
-          </div>
+          </Link>
           
           <div className="hidden md:flex gap-2">
             {navItems.map((item) => (
