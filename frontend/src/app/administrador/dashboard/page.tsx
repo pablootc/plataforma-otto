@@ -1,3 +1,8 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { getApiData } from "@/lib/api-client";
+
 // Professional SVG Icons
 const KitsIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>;
 const TeacherIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
@@ -5,6 +10,30 @@ const MapIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height=
 const TimeIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>;
 
 export default function AdministradorDashboard() {
+  const [metrics, setMetrics] = useState({
+    activeKits: 0,
+    teachers: 0,
+    schools: 0,
+    averageUsageMinutes: 0,
+  });
+
+  useEffect(() => {
+    let mounted = true;
+    async function load(): Promise<void> {
+      try {
+        const response = await getApiData<{ activeKits: number; teachers: number; schools: number; averageUsageMinutes: number }>("/api/admin/metrics");
+        if (!mounted) return;
+        setMetrics(response);
+      } catch {
+        // Keep defaults if request fails.
+      }
+    }
+    void load();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   return (
     <div className="space-y-10">
       <div className="bg-white p-10 rounded-[3rem] shadow-2xl border border-gray-100 relative overflow-hidden">
@@ -18,28 +47,28 @@ export default function AdministradorDashboard() {
              <div className="text-utem-innova opacity-20"><KitsIcon /></div>
              <div className="mt-4">
                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none mb-1">Kits Activos</p>
-               <p className="text-3xl font-black text-utem-dark">1,248</p>
+               <p className="text-3xl font-black text-utem-dark">{metrics.activeKits.toLocaleString()}</p>
              </div>
           </div>
           <div className="bg-gray-50/80 p-6 rounded-3xl border border-gray-100 flex flex-col justify-between group hover:bg-white hover:shadow-xl transition-all">
              <div className="text-utem-dark opacity-20"><TeacherIcon /></div>
              <div className="mt-4">
                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Docentes</p>
-               <p className="text-3xl font-black text-utem-dark">56</p>
+               <p className="text-3xl font-black text-utem-dark">{metrics.teachers}</p>
              </div>
           </div>
           <div className="bg-gray-50/80 p-6 rounded-3xl border border-gray-100 flex flex-col justify-between group hover:bg-white hover:shadow-xl transition-all">
              <div className="text-utem-green opacity-20"><MapIcon /></div>
              <div className="mt-4">
                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Colegios Comuna</p>
-               <p className="text-3xl font-black text-utem-dark">12</p>
+               <p className="text-3xl font-black text-utem-dark">{metrics.schools}</p>
              </div>
           </div>
           <div className="bg-gray-50/80 p-6 rounded-3xl border border-gray-100 flex flex-col justify-between group hover:bg-white hover:shadow-xl transition-all border-l-4 border-utem-light">
              <div className="text-utem-light opacity-20"><TimeIcon /></div>
              <div className="mt-4">
                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Uso Promedio</p>
-               <p className="text-3xl font-black text-utem-dark font-[var(--font-outfit)]">145<span className="text-sm opacity-30 ml-1">MIN</span></p>
+               <p className="text-3xl font-black text-utem-dark font-[var(--font-outfit)]">{metrics.averageUsageMinutes}<span className="text-sm opacity-30 ml-1">MIN</span></p>
              </div>
           </div>
         </div>

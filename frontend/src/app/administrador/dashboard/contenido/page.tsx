@@ -1,14 +1,34 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { getApiData } from "@/lib/api-client";
+
 // Professional SVG Icons
 const UploadIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>;
 const FileIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>;
 const DownloadIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>;
 
 export default function ContenidoPage() {
-  const manuals = [
-    { id: 1, title: "Guía de Armado OTTO DIY", level: "Básica Inicial", format: "PDF", downloads: 1250 },
-    { id: 2, title: "Introducción a la Programación x Bloques", level: "Básica Media", format: "PDF", downloads: 840 },
-    { id: 3, title: "Manual de Docente - Hub Innova", level: "Docentes", format: "PDF", downloads: 56 },
-  ];
+  const [manuals, setManuals] = useState<Array<{ id: number; title: string; level: string; type: string; downloads: number }>>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    async function load(): Promise<void> {
+      try {
+        const response = await getApiData<Array<{ id: number; title: string; level: string; type: string; downloads: number }>>("/api/admin/resources");
+        if (!mounted) return;
+        setManuals(response);
+      } catch {
+        if (!mounted) return;
+        setError("No se pudo cargar contenido.");
+      }
+    }
+    void load();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   return (
     <div className="bg-white p-10 rounded-[3rem] shadow-2xl border border-gray-50 flex flex-col space-y-10">
@@ -41,6 +61,7 @@ export default function ContenidoPage() {
           </div>
         ))}
       </div>
+      {error && <p className="text-sm font-bold text-red-500">{error}</p>}
     </div>
   );
 }

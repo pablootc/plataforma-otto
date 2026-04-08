@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev-health-check.mjs && NODE_OPTIONS='--max-old-space-size=2048' next dev --webpack",
+    "dev:turbo": "node scripts/dev-health-check.mjs && NODE_OPTIONS='--max-old-space-size=2048' next dev --turbo",
+    "dev:health": "node scripts/dev-health-check.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

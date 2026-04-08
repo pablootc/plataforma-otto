@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { getApiData } from "@/lib/api-client";
 
 // Professional SVG Icons
 const FireIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2c1 2 2 3.5 1 5.5-1 2-4 1.5-5 3.5s1 4.5 3 5c-2 1-3 2.5-3 4.5 0 2 1.5 3.5 4 3.5s4-1.5 4-3.5c0-2-1-3.5-3-4.5 2-.5 4-3 3-5s-4-1.5-5-3.5c-1-2 0-3.5 1-5.5Z"/></svg>;
@@ -6,6 +10,30 @@ const SettingsIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" he
 const CodeIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>;
 
 export default function EstudianteDashboard() {
+  const [stats, setStats] = useState({
+    streakPoints: 0,
+    buildProgress: 0,
+    currentLevel: "Explorador",
+    levelProgress: 0,
+  });
+
+  useEffect(() => {
+    let mounted = true;
+    async function load(): Promise<void> {
+      try {
+        const response = await getApiData<{ streakPoints: number; buildProgress: number; currentLevel: string; levelProgress: number }>("/api/estudiante/dashboard");
+        if (!mounted) return;
+        setStats(response);
+      } catch {
+        // Keep defaults if request fails.
+      }
+    }
+    void load();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   return (
     <div className="max-w-7xl mx-auto px-6 mt-12 space-y-10">
       
@@ -19,7 +47,7 @@ export default function EstudianteDashboard() {
           <span className="text-orange-500"><FireIcon /></span>
           <div>
             <p className="font-black text-orange-600/50 text-[11px] uppercase tracking-[0.2em] mb-1">Racha de Logros</p>
-            <p className="font-[var(--font-outfit)] font-black text-4xl text-orange-600">1,250 <span className="text-lg opacity-50">PTS</span></p>
+            <p className="font-[var(--font-outfit)] font-black text-4xl text-orange-600">{stats.streakPoints.toLocaleString()} <span className="text-lg opacity-50">PTS</span></p>
           </div>
         </div>
         <div className="absolute top-0 right-0 w-64 h-64 bg-utem-innova/5 rounded-full -translate-y-1/2 translate-x-1/2"></div>
@@ -42,10 +70,10 @@ export default function EstudianteDashboard() {
             <div className="space-y-4 mb-4">
               <div className="flex items-center justify-between text-xs font-black uppercase tracking-widest text-gray-400">
                  <span>Progreso Local</span>
-                 <span>66%</span>
+                 <span>{stats.buildProgress}%</span>
               </div>
               <div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
-                 <div className="bg-utem-innova h-full w-[66%] rounded-full"></div>
+                 <div className="bg-utem-innova h-full rounded-full" style={{ width: `${stats.buildProgress}%` }}></div>
               </div>
             </div>
           </div>
@@ -94,8 +122,8 @@ export default function EstudianteDashboard() {
              </div>
           </div>
           <div className="mt-8 pt-6 border-t border-gray-100">
-             <p className="text-center font-black text-[12px] text-utem-dark uppercase tracking-[0.2em] mb-4">Nivel Actual: <span className="text-utem-innova">Explorador</span></p>
-             <div className="w-full bg-gray-100 h-2 rounded-full"><div className="w-1/3 bg-utem-innova h-full rounded-full"></div></div>
+             <p className="text-center font-black text-[12px] text-utem-dark uppercase tracking-[0.2em] mb-4">Nivel Actual: <span className="text-utem-innova">{stats.currentLevel}</span></p>
+             <div className="w-full bg-gray-100 h-2 rounded-full"><div className="bg-utem-innova h-full rounded-full" style={{ width: `${stats.levelProgress}%` }}></div></div>
           </div>
         </div>
 

@@ -12,17 +12,33 @@ export default function ChatbotPage() {
     { role: "bot", text: "¡Hola Prof. Juan! Soy tu asistente de Innova UTEM. ¿Necesitas ayuda con la calibración de servos o con alguna planificación de clase?" },
   ]);
   const [input, setInput] = useState("");
+  const [isSending, setIsSending] = useState(false);
 
-  const handleSend = (e: React.FormEvent) => {
+  const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim()) return;
-    
-    setMessages([...messages, { role: "user", text: input }]);
+    const prompt = input.trim();
+    if (!prompt || isSending) return;
+
+    setIsSending(true);
+    setMessages((prev) => [...prev, { role: "user", text: prompt }]);
     setInput("");
-    
-    setTimeout(() => {
-      setMessages(prev => [...prev, { role: "bot", text: "He analizado el manual técnico. Para calibrar los servos SG90, asegúrate de conectarlos al pin D9 y cargue el script 'Otto_Calibrate.ino'." }]);
-    }, 1000);
+
+    try {
+      const response = await fetch("/api/profesor/chatbot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profesorId: "profesor_demo", prompt }),
+      });
+      if (!response.ok) {
+        throw new Error("chatbot error");
+      }
+      const payload = (await response.json()) as { data: { reply: string } };
+      setMessages((prev) => [...prev, { role: "bot", text: payload.data.reply }]);
+    } catch {
+      setMessages((prev) => [...prev, { role: "bot", text: "No pude responder en este momento. Intenta nuevamente en unos segundos." }]);
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
@@ -65,8 +81,8 @@ export default function ChatbotPage() {
             placeholder="Nombra un componente o haz una pregunta pedagógica..." 
             className="flex-1 bg-gray-50 border-2 border-transparent rounded-2xl px-8 py-4 text-[15px] font-bold text-utem-dark focus:outline-none focus:border-utem-innova transition-all placeholder:text-gray-300"
           />
-          <button type="submit" className="bg-utem-dark text-white font-black px-10 py-4 rounded-2xl hover:bg-black transition-all shadow-xl hover:scale-105 active:scale-95 flex items-center gap-2 uppercase tracking-widest text-[11px]">
-            Enviar <SendIcon />
+          <button type="submit" disabled={isSending} className="bg-utem-dark text-white font-black px-10 py-4 rounded-2xl hover:bg-black transition-all shadow-xl hover:scale-105 active:scale-95 flex items-center gap-2 uppercase tracking-widest text-[11px] disabled:opacity-60 disabled:cursor-not-allowed">
+            {isSending ? "Enviando..." : "Enviar"} <SendIcon />
           </button>
         </form>
       </div>

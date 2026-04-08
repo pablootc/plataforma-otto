@@ -1,13 +1,57 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { getApiData } from "@/lib/api-client";
+
 // Professional SVG Icons
 const UserPlusIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/></svg>;
 const MailIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/><rect width="20" height="16" x="2" y="4" rx="2"/></svg>;
 
 export default function UsuariosPage() {
-  const users = [
-    { id: 1, name: "Juan Pérez", email: "p1@correo.cl", role: "Profesor", school: "Liceo Bicentenario Renca", status: "Activo" },
-    { id: 2, name: "Maria Garcia", email: "m.garcia@utem.cl", role: "Admin", school: "UTEM - Innova", status: "Activo" },
-    { id: 3, name: "Pedro Soto", email: "psoto@colegio.cl", role: "Profesor", school: "Escuela Capitán Pastene", status: "Pendiente" },
-  ];
+  const [users, setUsers] = useState<Array<{ id: number; name: string; email: string; role: string; school: string; status: string }>>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  async function loadUsers(): Promise<void> {
+    const response = await getApiData<Array<{ id: number; name: string; email: string; role: string; school: string; status: string }>>("/api/admin/users");
+    setUsers(response);
+  }
+
+  useEffect(() => {
+    let mounted = true;
+    async function load(): Promise<void> {
+      try {
+        if (!mounted) return;
+        await loadUsers();
+      } catch {
+        if (!mounted) return;
+        setError("No se pudo cargar usuarios.");
+      }
+    }
+    void load();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  async function inviteUser(): Promise<void> {
+    const random = Math.floor(Math.random() * 10000);
+    try {
+      const response = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: `Nuevo Usuario ${random}`,
+          email: `nuevo${random}@correo.cl`,
+          role: "Profesor",
+          school: "Liceo Bicentenario Renca",
+        }),
+      });
+      if (!response.ok) throw new Error("failed");
+      await loadUsers();
+    } catch {
+      setError("No se pudo invitar al usuario.");
+    }
+  }
 
   return (
     <div className="bg-white p-10 rounded-[3rem] shadow-2xl border border-gray-50 flex flex-col space-y-10">
@@ -16,7 +60,7 @@ export default function UsuariosPage() {
           <h1 className="text-3xl font-black font-[var(--font-outfit)] text-utem-dark tracking-tighter uppercase">Gestión de Usuarios</h1>
           <p className="text-gray-400 font-bold uppercase tracking-widest text-[11px] mt-1">Control de acceso institucional Innova UTEM</p>
         </div>
-        <button className="bg-utem-dark text-white font-black px-8 py-4 rounded-2xl shadow-xl hover:bg-black hover:scale-105 transition-all text-xs uppercase tracking-widest flex items-center gap-2">
+        <button onClick={() => void inviteUser()} className="bg-utem-dark text-white font-black px-8 py-4 rounded-2xl shadow-xl hover:bg-black hover:scale-105 transition-all text-xs uppercase tracking-widest flex items-center gap-2">
           <UserPlusIcon /> Invitar Usuario
         </button>
       </div>
@@ -66,6 +110,7 @@ export default function UsuariosPage() {
           </tbody>
         </table>
       </div>
+      {error && <p className="text-sm font-bold text-red-500">{error}</p>}
     </div>
   );
 }

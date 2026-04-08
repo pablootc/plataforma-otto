@@ -1,13 +1,33 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { getApiData } from "@/lib/api-client";
+
 // Professional SVG Icons
 const TerminalIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>;
 const HistoryIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>;
 
 export default function AuditoriaPage() {
-  const logs = [
-    { id: 1, user: "admin", action: "Generación de Batch RC-1400", date: "2026-03-29 12:45", ip: "192.168.1.45" },
-    { id: 2, user: "p1@correo.cl", action: "Inicio de Sesión", date: "2026-03-29 11:30", ip: "200.54.12.3" },
-    { id: 3, user: "admin", action: "Modificación de Guía de Armado", date: "2026-03-28 16:20", ip: "192.168.1.45" },
-  ];
+  const [logs, setLogs] = useState<Array<{ id: number; user: string; action: string; date: string; ip: string }>>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    async function load(): Promise<void> {
+      try {
+        const response = await getApiData<Array<{ id: number; user: string; action: string; date: string; ip: string }>>("/api/admin/audit");
+        if (!mounted) return;
+        setLogs(response);
+      } catch {
+        if (!mounted) return;
+        setError("No se pudo cargar auditoria.");
+      }
+    }
+    void load();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   return (
     <div className="bg-white p-10 rounded-[3rem] shadow-2xl border border-gray-50 flex flex-col space-y-10">
@@ -57,6 +77,7 @@ export default function AuditoriaPage() {
           </tbody>
         </table>
       </div>
+      {error && <p className="text-sm font-bold text-red-500">{error}</p>}
     </div>
   );
 }

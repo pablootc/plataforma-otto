@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 // Professional SVG Icons
 const PlayIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>;
@@ -28,7 +28,16 @@ const AVAILABLE_BLOCKS = [
 ];
 
 export default function CodigoPage() {
-  const [workspace, setWorkspace] = useState<any[]>([]);
+  type WorkspaceBlock = {
+    id: string;
+    text: string;
+    cat: string;
+    color: string;
+    anim: string;
+    instanceId: number;
+  };
+
+  const [workspace, setWorkspace] = useState<WorkspaceBlock[]>([]);
   const [activeTab, setActiveTab] = useState("Movimiento");
   const [isRunning, setIsRunning] = useState(false);
   const [currentAnim, setCurrentAnim] = useState<string | null>(null);
@@ -39,7 +48,7 @@ export default function CodigoPage() {
   const [trunkColor, setTrunkColor] = useState("#F8FAFC"); // Trunk color
   const [legsColor, setLegsColor] = useState("#2ECC71"); // Legs color
 
-  const addBlock = (block: any) => {
+  const addBlock = (block: Omit<WorkspaceBlock, "instanceId">) => {
     setWorkspace([...workspace, { ...block, instanceId: Date.now() }]);
   };
 

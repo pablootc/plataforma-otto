@@ -1,8 +1,40 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { getApiData } from "@/lib/api-client";
+
 // Professional SVG Icons
 const ChartIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>;
 const MapIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>;
 
 export default function TelemetriaPage() {
+  const [stats, setStats] = useState<Array<{ label: string; value: string; tone: "dark" | "green" | "innova" }>>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    async function load(): Promise<void> {
+      try {
+        const response = await getApiData<{ stats: Array<{ label: string; value: string; tone: "dark" | "green" | "innova" }> }>("/api/profesor/telemetria");
+        if (!mounted) return;
+        setStats(response.stats);
+      } catch {
+        if (!mounted) return;
+        setError("No se pudo cargar la telemetria.");
+      }
+    }
+    void load();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const cardStyles: Record<"dark" | "green" | "innova", { color: string; bg: string }> = {
+    dark: { color: "text-utem-dark", bg: "bg-gray-50" },
+    green: { color: "text-utem-green", bg: "bg-utem-green/5" },
+    innova: { color: "text-utem-innova", bg: "bg-utem-innova/5" },
+  };
+
   return (
     <div className="p-8 md:p-12 space-y-12">
       <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
@@ -16,17 +48,16 @@ export default function TelemetriaPage() {
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {[
-          { label: "Kits en Comuna", value: "1,248", color: "text-utem-dark", bg: "bg-gray-50" },
-          { label: "Promedio Progreso", value: "72%", color: "text-utem-green", bg: "bg-utem-green/5" },
-          { label: "Colegios Activos", value: "12", color: "text-utem-innova", bg: "bg-utem-innova/5" }
-        ].map((stat, i) => (
-          <div key={i} className={`p-10 rounded-[3rem] shadow-xl border border-gray-50 relative overflow-hidden group hover:scale-[1.02] transition-transform ${stat.bg}`}>
-            <h3 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">{stat.label}</h3>
-            <p className={`text-6xl font-black tracking-tighter ${stat.color}`}>{stat.value}</p>
-            <div className="absolute -bottom-6 -right-6 w-24 h-24 bg-white/10 rounded-full group-hover:scale-110 transition-transform"></div>
-          </div>
-        ))}
+        {stats.map((stat, i) => {
+          const style = cardStyles[stat.tone];
+          return (
+            <div key={i} className={`p-10 rounded-[3rem] shadow-xl border border-gray-50 relative overflow-hidden group hover:scale-[1.02] transition-transform ${style.bg}`}>
+              <h3 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">{stat.label}</h3>
+              <p className={`text-6xl font-black tracking-tighter ${style.color}`}>{stat.value}</p>
+              <div className="absolute -bottom-6 -right-6 w-24 h-24 bg-white/10 rounded-full group-hover:scale-110 transition-transform"></div>
+            </div>
+          );
+        })}
       </div>
 
       <div className="bg-white p-14 rounded-[4rem] shadow-2xl border border-gray-100 flex flex-col items-center justify-center min-h-[450px] relative overflow-hidden group">
@@ -46,6 +77,7 @@ export default function TelemetriaPage() {
           </div>
         </div>
       </div>
+      {error && <p className="text-sm font-bold text-red-500">{error}</p>}
     </div>
   );
 }
