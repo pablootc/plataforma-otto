@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
 
@@ -15,6 +15,12 @@ const outfit = Outfit({
 export const metadata: Metadata = {
   title: "Mi Primer Robot | Innova UTEM Renca",
   description: "Acercando la tecnología y la robótica a los niños de Renca. Un programa de Innova UTEM para fomentar la educación STEAM, la creatividad y el futuro digital.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

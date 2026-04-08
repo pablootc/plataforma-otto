@@ -115,22 +115,32 @@ export default function Home() {
       >
         <Link
           href="/"
-          className="font-[var(--font-outfit)] text-3xl font-black text-white tracking-tighter drop-shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-utem-green focus-visible:ring-offset-2 focus-visible:ring-offset-utem-dark rounded-lg transition-opacity hover:opacity-90"
+          className="font-[var(--font-outfit)] text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tighter drop-shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-utem-green focus-visible:ring-offset-2 focus-visible:ring-offset-utem-dark rounded-lg transition-opacity hover:opacity-90 shrink-0 min-w-0"
         >
           INNOVA<span className="text-utem-green ml-1 bg-white px-2 py-0.5 rounded-lg shadow-inner">UTEM</span>
         </Link>
+        {/* Móvil: acceso a roles (antes estaba solo en md+) */}
+        <div className="flex md:hidden items-center gap-2 shrink-0">
+          <Link
+            href="/profesor"
+            className="text-white/90 text-xs font-bold px-3 py-2.5 min-h-[44px] rounded-lg bg-white/10 hover:bg-white/20 transition-colors whitespace-nowrap"
+          >
+            Profesores
+          </Link>
+          <Link
+            href="/estudiante"
+            className="bg-utem-green border-b-2 border-[#5a9a1a] text-white text-xs uppercase tracking-wide font-black px-3 py-2.5 min-h-[44px] rounded-xl shadow-md transition-all flex items-center whitespace-nowrap"
+          >
+            Estudiantes
+          </Link>
+        </div>
         <div className="hidden md:flex gap-6 items-center">
-          {/* LOW PRIORITY: Gestión Hub - Muy Discreto */}
           <Link href="/administrador" className="text-white/50 hover:text-white/80 text-[11px] uppercase tracking-widest font-semibold transition-all hidden lg:flex items-center px-3 py-1 rounded hover:bg-white/10">
             Hub
           </Link>
-          
-          {/* SECONDARY FOCUS: Profesores - Texto Neutral */}
           <Link href="/profesor" className="text-white/70 hover:text-white hover:scale-105 text-[14px] font-semibold transition-all">
             Profesores
           </Link>
-          
-          {/* PRIMARY FOCUS: Estudiantes - Destacado en Verde */}
           <Link href="/estudiante" className="bg-utem-green border-b-4 border-[#5a9a1a] hover:translate-y-1 hover:border-b-0 text-white text-[13px] uppercase tracking-wider font-black px-6 py-3 rounded-xl shadow-md transition-all flex items-center">
             Estudiantes
           </Link>
@@ -139,12 +149,46 @@ export default function Home() {
 
       {/* Main Interactive Area - Occupying Full Space */}
       <main
-        className={`relative z-10 flex min-h-0 w-full flex-1 p-6 md:p-12 ${
+        className={`relative z-10 flex min-h-0 w-full flex-1 flex-col p-4 sm:p-6 md:p-12 ${
           activePart === "head"
-            ? "min-h-screen items-start justify-center overflow-visible pt-6 pb-16 sm:min-h-[100dvh] sm:pt-8 sm:pb-20"
+            ? "min-h-screen items-start justify-center overflow-visible pt-2 pb-16 sm:min-h-[100dvh] sm:pt-4 sm:pb-20"
             : "items-center justify-center"
         }`}
       >
+        {/* Móvil: información en menú desplegable (details); escritorio sigue con panel lateral */}
+        <details className="group pointer-events-auto relative z-40 mb-3 w-full max-w-lg mx-auto shrink-0 rounded-2xl border border-gray-200 bg-white/95 shadow-lg backdrop-blur-sm md:hidden [&_summary::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-3 font-[var(--font-outfit)] text-base font-black tracking-tight text-utem-dark transition-colors hover:bg-gray-50">
+            <span className={`min-w-0 flex-1 truncate ${activePart || activeComp ? "text-utem-innova" : ""}`}>
+              {currentTitle}
+            </span>
+            <span
+              className="shrink-0 text-utem-innova transition-transform duration-200 group-open:rotate-180"
+              aria-hidden
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </span>
+          </summary>
+          <div className="border-t border-gray-100 px-4 pb-4 pt-3">
+            <p className="text-sm leading-relaxed text-gray-600">{currentDesc}</p>
+            {activePart && (
+              <button
+                type="button"
+                onClick={closeZoom}
+                className="mt-4 min-h-[44px] w-full rounded-full bg-gray-200 px-4 py-2 text-sm font-bold uppercase tracking-wide text-gray-700 transition-colors hover:bg-gray-300"
+              >
+                ← Alejar zoom
+              </button>
+            )}
+          </div>
+        </details>
+
+        <div
+          className={`relative flex min-h-0 w-full flex-1 flex-col items-center justify-center ${
+            activePart === "head" ? "" : ""
+          }`}
+        >
         {/* Cerrar zoom al clic fuera del robot (por encima del fondo, debajo de robot y paleta) */}
         {activePart && (
           <button
@@ -345,7 +389,7 @@ export default function Home() {
            </div>
 
         </div>
-        
+        </div>
       </main>
     </div>
   );

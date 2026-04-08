@@ -32,6 +32,15 @@ body {
   overflow-x: hidden;
 }
 
+/* iOS notch / home indicator */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
 /* Custom Gradients */
 .bg-gradient-hero {
   background: linear-gradient(135deg, var(--color-utem-dark) 0%, var(--color-utem-innova) 100%);
