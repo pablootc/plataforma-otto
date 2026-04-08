@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { HomeNavDrawer, HomeNavMenuButton } from "@/components/HomeNavDrawer";
 import { HeadInterior } from "@/components/otto/HeadInterior";
 
 // Parts of the shell
@@ -55,6 +56,7 @@ export default function Home() {
   const [activePart, setActivePart] = useState<OTTO_PART>(null);
   const [activeComp, setActiveComp] = useState<INTERNAL_COMP>(null);
   const [ottoColor, setOttoColor] = useState(COLORS[0]);
+  const [sideMenuOpen, setSideMenuOpen] = useState(false);
 
   const handleShellClick = (part: OTTO_PART) => {
     if (activePart === part) {
@@ -80,13 +82,14 @@ export default function Home() {
     if (!activePart && !activeComp) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        if (sideMenuOpen) return;
         e.preventDefault();
         closeZoom();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activePart, activeComp, closeZoom]);
+  }, [activePart, activeComp, closeZoom, sideMenuOpen]);
 
   // Determine what text to show
   let currentTitle = "PLATAFORMA OTTO";
@@ -119,22 +122,11 @@ export default function Home() {
         >
           INNOVA<span className="text-utem-green ml-1 bg-white px-2 py-0.5 rounded-lg shadow-inner">UTEM</span>
         </Link>
-        {/* Móvil: acceso a roles (antes estaba solo en md+) */}
+        {/* Móvil: menú lateral con vistas + redes (enlaces también en escritorio dentro del panel) */}
         <div className="flex md:hidden items-center gap-2 shrink-0">
-          <Link
-            href="/profesor"
-            className="text-white/90 text-xs font-bold px-3 py-2.5 min-h-[44px] rounded-lg bg-white/10 hover:bg-white/20 transition-colors whitespace-nowrap"
-          >
-            Profesores
-          </Link>
-          <Link
-            href="/estudiante"
-            className="bg-utem-green border-b-2 border-[#5a9a1a] text-white text-xs uppercase tracking-wide font-black px-3 py-2.5 min-h-[44px] rounded-xl shadow-md transition-all flex items-center whitespace-nowrap"
-          >
-            Estudiantes
-          </Link>
+          <HomeNavMenuButton onOpen={() => setSideMenuOpen(true)} expanded={sideMenuOpen} />
         </div>
-        <div className="hidden md:flex gap-6 items-center">
+        <div className="hidden md:flex gap-4 items-center">
           <Link href="/administrador" className="text-white/50 hover:text-white/80 text-[11px] uppercase tracking-widest font-semibold transition-all hidden lg:flex items-center px-3 py-1 rounded hover:bg-white/10">
             Hub
           </Link>
@@ -144,8 +136,11 @@ export default function Home() {
           <Link href="/estudiante" className="bg-utem-green border-b-4 border-[#5a9a1a] hover:translate-y-1 hover:border-b-0 text-white text-[13px] uppercase tracking-wider font-black px-6 py-3 rounded-xl shadow-md transition-all flex items-center">
             Estudiantes
           </Link>
+          <HomeNavMenuButton onOpen={() => setSideMenuOpen(true)} expanded={sideMenuOpen} />
         </div>
       </nav>
+
+      <HomeNavDrawer open={sideMenuOpen} onClose={() => setSideMenuOpen(false)} />
 
       {/* Main Interactive Area - Occupying Full Space */}
       <main
