@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Badge Constructor</title>
+  <circle cx="64" cy="64" r="58" fill="#2A5A9B"/>
+  <circle cx="64" cy="64" r="42" fill="#F4F7F6"/>
+  <path d="M46 64h36" stroke="#00A368" stroke-width="10" stroke-linecap="round"/>
+  <path d="M64 46v36" stroke="#00A368" stroke-width="10" stroke-linecap="round"/>
+</svg>
