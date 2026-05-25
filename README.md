@@ -66,7 +66,7 @@ TT2/
 │   │   ├── components/
 │   │   └── lib/
 │   └── public/
-├── backend/                   # API Spring Boot
+├── backend/                   # API Spring Boot (próximamente)
 ├── Context.md                # Contexto operacional completo
 └── MANUAL_TECNICO.md         # Manual técnico del robot OTTO
 ```
@@ -136,7 +136,7 @@ npm run dev
 
 - [Context.md](./Context.md) - Contexto operacional completo del proyecto
 - [MANUAL_TECNICO.md](./MANUAL_TECNICO.md) - Manual técnico del robot OTTO DIY
-- [Entrega Final TT1](./docs/propuesta/Entrega%20Final%20TT1.md) - Propuesta inicial del proyecto
+- [Entrega Final TT1](./docs/proupuesta/Entrega%20Final%20TT1.md) - Propuesta inicial del proyecto
 
 ## 📄 Licencia
 

@@ -8,7 +8,6 @@ const NAV_ITEMS = [
   { href: "/administrador", label: "Hub administración" },
   { href: "/profesor", label: "Profesores" },
   { href: "/estudiante", label: "Estudiantes" },
-  { href: "/municipal", label: "Agente municipal" },
 ] as const;
 
 const SOCIAL_LINKS = [

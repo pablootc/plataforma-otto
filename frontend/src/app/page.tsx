@@ -133,9 +133,6 @@ export default function Home() {
           <Link href="/profesor" className="text-white/70 hover:text-white hover:scale-105 text-[14px] font-semibold transition-all">
             Profesores
           </Link>
-          <Link href="/municipal" className="text-white/70 hover:text-white hover:scale-105 text-[14px] font-semibold transition-all">
-            Municipal
-          </Link>
           <Link href="/estudiante" className="bg-utem-green border-b-4 border-[#5a9a1a] hover:translate-y-1 hover:border-b-0 text-white text-[13px] uppercase tracking-wider font-black px-6 py-3 rounded-xl shadow-md transition-all flex items-center">
             Estudiantes
           </Link>

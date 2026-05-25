@@ -13,9 +13,9 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "OTTO Robot | Innova UTEM",
+  title: "Mi Primer Robot | Innova UTEM",
   description:
-    "Plataforma educativa OTTO Robot para estudiantes, docentes, agentes municipales y administradores del Hub Innova UTEM.",
+    "Plataforma educativa con robótica OTTO para estudiantes de sexto año. Programa Innova UTEM: STEAM, creatividad y pensamiento computacional.",
 };
 
 export const viewport: Viewport = {

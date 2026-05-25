@@ -9,29 +9,6 @@ const FireIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height
 const SettingsIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>;
 const CodeIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>;
 
-type StudentMode = "parvularia" | "basica_inicial" | "basica_media";
-
-const MODE_INFO: Record<StudentMode, { title: string; copy: string; badge: string; accent: string }> = {
-  parvularia: {
-    title: "Modo parvularia",
-    copy: "Navegación por íconos, audio guiado y actividades cortas con adulto acompañante.",
-    badge: "3 pasos",
-    accent: "bg-yellow-50 text-yellow-700 border-yellow-200",
-  },
-  basica_inicial: {
-    title: "Modo básica inicial",
-    copy: "Texto simple + imagen y desafíos guiados para construir confianza paso a paso.",
-    badge: "5 pasos",
-    accent: "bg-blue-50 text-blue-700 border-blue-200",
-  },
-  basica_media: {
-    title: "Modo básica media",
-    copy: "Bloques, secuencias y retroalimentación visible para resolver problemas más complejos.",
-    badge: "Proyectos",
-    accent: "bg-green-50 text-green-700 border-green-200",
-  },
-};
-
 export default function EstudianteDashboard() {
   const [stats, setStats] = useState({
     streakPoints: 0,
@@ -39,7 +16,6 @@ export default function EstudianteDashboard() {
     currentLevel: "Explorador",
     levelProgress: 0,
   });
-  const [mode, setMode] = useState<StudentMode>("basica_media");
 
   useEffect(() => {
     let mounted = true;
@@ -58,39 +34,9 @@ export default function EstudianteDashboard() {
     };
   }, []);
 
-  const modeInfo = MODE_INFO[mode];
-
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-6 sm:mt-10 space-y-6 sm:space-y-10">
-      <section className="bg-white rounded-2xl sm:rounded-[2.5rem] md:rounded-[3rem] p-4 sm:p-6 md:p-8 shadow-xl border border-gray-100">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-gray-400">Adaptación por nivel etario</p>
-            <h2 className="mt-2 text-2xl sm:text-3xl font-black tracking-tighter text-utem-dark">{modeInfo.title}</h2>
-            <p className="mt-2 max-w-2xl text-sm sm:text-base font-medium leading-relaxed text-gray-500">{modeInfo.copy}</p>
-          </div>
-          <div className={`inline-flex items-center justify-center rounded-full border-2 px-4 py-2 text-xs font-black uppercase tracking-widest ${modeInfo.accent}`}>
-            {modeInfo.badge}
-          </div>
-        </div>
-        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
-          {(["parvularia", "basica_inicial", "basica_media"] as StudentMode[]).map((nextMode) => (
-            <button
-              key={nextMode}
-              type="button"
-              onClick={() => setMode(nextMode)}
-              className={`min-h-[48px] rounded-2xl border-2 px-4 py-3 text-left text-sm font-black uppercase tracking-widest transition-all ${
-                mode === nextMode
-                  ? "border-utem-dark bg-utem-dark text-white shadow-lg"
-                  : "border-gray-100 bg-gray-50 text-gray-500 hover:border-utem-innova hover:text-utem-innova"
-              }`}
-            >
-              {MODE_INFO[nextMode].title}
-            </button>
-          ))}
-        </div>
-      </section>
-
+      
       {/* Header Dashboard Refinado */}
       <section className="bg-white rounded-2xl sm:rounded-[2.5rem] md:rounded-[3rem] p-5 sm:p-8 md:p-10 shadow-2xl border border-gray-100 flex flex-col md:flex-row justify-between items-stretch md:items-center gap-6 md:gap-8 relative overflow-hidden">
         <div className="relative z-10 min-w-0">
@@ -166,13 +112,13 @@ export default function EstudianteDashboard() {
                 <div className="w-12 h-12 sm:w-14 sm:h-14 bg-yellow-400 text-white rounded-2xl flex items-center justify-center mb-2 sm:mb-3 shadow-lg group-hover:rotate-12 transition-transform">
                    <FireIcon />
                 </div>
-                <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-gray-400">{mode === "parvularia" ? "Explorador" : "Constructor"}</span>
+                <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-gray-400">Constructor</span>
              </div>
              <div className="bg-gray-50 p-4 sm:p-6 rounded-2xl sm:rounded-[2.5rem] border border-gray-100 flex flex-col items-center justify-center text-center opacity-40 grayscale">
                 <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gray-200 text-white rounded-2xl flex items-center justify-center mb-2 sm:mb-3 shadow-inner">
                    <CodeIcon />
                 </div>
-                <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-gray-400">{mode === "basica_media" ? "Master Code" : "Siguiente reto"}</span>
+                <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-gray-400">Master Code</span>
              </div>
           </div>
           <div className="mt-6 sm:mt-8 pt-6 border-t border-gray-100">

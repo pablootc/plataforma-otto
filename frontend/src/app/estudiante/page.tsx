@@ -45,7 +45,7 @@ export default function EstudiantePage() {
             ¡Hola Creador!
           </h1>
           <p className="text-base sm:text-lg md:text-xl text-utem-dark/70 font-medium mb-8 sm:mb-10 max-w-md mx-auto leading-relaxed">
-            Ingresa el ID secreto de tu <span className="font-bold text-utem-innova">Kit OTTO Robot</span> para entrar a tu perfil. El acceso no pide datos personales del menor.
+            Ingresa el ID secreto de tu <span className="font-bold text-utem-innova">Kit OTTO Robot</span> para entrar a tu perfil.
           </p>
 
           <form onSubmit={handleLogin} className="flex flex-col gap-4 sm:gap-6 max-w-md mx-auto w-full">
@@ -69,17 +69,11 @@ export default function EstudiantePage() {
 
           <div className="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t-2 border-dashed border-utem-dark/10">
             <h3 className="text-sm sm:text-lg font-bold text-utem-dark/50 mb-3 sm:mb-4 uppercase tracking-widest px-1">
-              Niveles disponibles
+              Nivel de misión
             </h3>
             <div className="flex flex-wrap justify-center gap-2 sm:gap-4">
               <div className="bg-utem-innova/15 text-utem-innova px-4 py-2.5 sm:px-6 sm:py-3 rounded-full font-bold text-sm sm:text-lg shadow-sm border-2 border-utem-innova/30 min-h-[44px] flex items-center">
-                Parvularia
-              </div>
-              <div className="bg-utem-green/15 text-utem-green px-4 py-2.5 sm:px-6 sm:py-3 rounded-full font-bold text-sm sm:text-lg shadow-sm border-2 border-utem-green/30 min-h-[44px] flex items-center">
-                Basica inicial
-              </div>
-              <div className="bg-utem-dark/10 text-utem-dark px-4 py-2.5 sm:px-6 sm:py-3 rounded-full font-bold text-sm sm:text-lg shadow-sm border-2 border-utem-dark/20 min-h-[44px] flex items-center">
-                Basica media
+                Sexto año
               </div>
             </div>
           </div>

@@ -268,13 +268,8 @@ export default function ContenidoPage() {
   }
 
   async function loadResources(): Promise<void> {
-    try {
-      const data = await getApiData<Resource[]>("/api/admin/resources");
-      setResources(data);
-      setResError(null);
-    } catch {
-      setResError("No se pudieron cargar los recursos.");
-    }
+    const data = await getApiData<Resource[]>("/api/admin/resources");
+    setResources(data);
   }
 
   useEffect(() => {

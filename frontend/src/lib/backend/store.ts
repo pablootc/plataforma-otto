@@ -417,41 +417,6 @@ export function getMunicipalTelemetry(): {
   };
 }
 
-export interface MunicipalSchoolRow {
-  school: string;
-  level: string;
-  activeKits: number;
-  completionRate: number;
-  avgMinutes: number;
-}
-
-export function getMunicipalDashboard(): {
-  headline: { label: string; value: string; tone: "dark" | "green" | "innova" }[];
-  filters: string[];
-  schools: MunicipalSchoolRow[];
-  notes: string[];
-} {
-  return {
-    headline: [
-      { label: "Kits en red", value: "1,248", tone: "dark" },
-      { label: "Tasa de completitud", value: "72%", tone: "green" },
-      { label: "Colegios activos", value: "12", tone: "innova" },
-    ],
-    filters: ["Renca", "6° básico", "Parvularia", "Últimos 30 días"],
-    schools: [
-      { school: "Colegio Piloto Central - Renca", level: "Básica media", activeKits: 24, completionRate: 81, avgMinutes: 148 },
-      { school: "Escuela Capitán Pastene - Renca", level: "Básica inicial", activeKits: 18, completionRate: 67, avgMinutes: 112 },
-      { school: "Liceo Cumbre de Cóndores - Renca", level: "Básica media", activeKits: 31, completionRate: 86, avgMinutes: 164 },
-      { school: "Red territorial piloto - Renca", level: "Parvularia", activeKits: 9, completionRate: 54, avgMinutes: 68 },
-    ],
-    notes: [
-      "Las métricas son agregadas y no exponen datos personales de estudiantes.",
-      "La vista de agente municipal se alimenta de telemetría anónima por ID de kit.",
-      "Los filtros permiten revisar tendencia por establecimiento y nivel etario.",
-    ],
-  };
-}
-
 export function getAdminMetrics(): {
   activeKits: number;
   teachers: number;
