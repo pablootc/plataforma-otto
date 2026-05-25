@@ -4,6 +4,14 @@ import {
   listOrientationQuestionMeta,
   ORIENTATION_AREA_LABELS,
 } from "@/lib/profesor/orientation-qa";
+import {
+  findOttoSupportArticle,
+  formatSupportReply,
+  getOttoSupportArticleById,
+  getOttoSupportQuestionById,
+  listOttoSupportQuestionMeta,
+  OTTO_SUPPORT_AREA_LABELS,
+} from "@/lib/profesor/otto-support";
 
 interface ChatRequestBody {
   profesorId?: string;
@@ -14,8 +22,8 @@ interface ChatRequestBody {
 export async function GET() {
   return Response.json({
     data: {
-      areaLabels: ORIENTATION_AREA_LABELS,
-      questions: listOrientationQuestionMeta(),
+      areaLabels: { ...ORIENTATION_AREA_LABELS, ...OTTO_SUPPORT_AREA_LABELS },
+      questions: [...listOrientationQuestionMeta(), ...listOttoSupportQuestionMeta()],
     },
   });
 }
@@ -27,16 +35,31 @@ export async function POST(request: Request) {
   }
 
   if (body.questionId) {
-    const q = getQuestionById(body.questionId);
-    if (!q) {
-      return Response.json({ error: "questionId no válido" }, { status: 404 });
+    const orientationQuestion = getQuestionById(body.questionId);
+    if (orientationQuestion) {
+      return Response.json({
+        data: registerChat(body.profesorId, `FAQ:${orientationQuestion.id}`, {
+          fixedReply: orientationQuestion.answer,
+          auditDetail: `Orientación FAQ: ${orientationQuestion.id}`,
+        }),
+      });
     }
-    return Response.json({
-      data: registerChat(body.profesorId, `FAQ:${q.id}`, {
-        fixedReply: q.answer,
-        auditDetail: `Orientación FAQ: ${q.id}`,
-      }),
-    });
+
+    const supportQuestion = getOttoSupportQuestionById(body.questionId);
+    if (supportQuestion) {
+      const article = getOttoSupportArticleById(supportQuestion.articleId);
+      if (!article) {
+        return Response.json({ error: "questionId no válido" }, { status: 404 });
+      }
+      return Response.json({
+        data: registerChat(body.profesorId, `FAQ:${supportQuestion.id}`, {
+          fixedReply: formatSupportReply(article),
+          auditDetail: `Soporte OTTO FAQ: ${supportQuestion.id}`,
+        }),
+      });
+    }
+
+    return Response.json({ error: "questionId no válido" }, { status: 404 });
   }
 
   if (!body.prompt?.trim()) {
@@ -44,6 +67,16 @@ export async function POST(request: Request) {
       { error: "Envía questionId o prompt" },
       { status: 400 },
     );
+  }
+
+  const supportArticle = findOttoSupportArticle(body.prompt);
+  if (supportArticle) {
+    return Response.json({
+      data: registerChat(body.profesorId, body.prompt.trim(), {
+        fixedReply: formatSupportReply(supportArticle),
+        auditDetail: `Soporte OTTO: ${supportArticle.id}`,
+      }),
+    });
   }
 
   return Response.json({

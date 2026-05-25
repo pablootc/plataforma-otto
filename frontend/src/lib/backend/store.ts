@@ -417,6 +417,39 @@ export function getMunicipalTelemetry(): {
   };
 }
 
+export function getMunicipalDashboard(): {
+  headline: Array<{ label: string; value: string; tone: "dark" | "green" | "innova" }>;
+  filters: string[];
+  schools: Array<{
+    school: string;
+    level: string;
+    activeKits: number;
+    completionRate: number;
+    avgMinutes: number;
+  }>;
+  notes: string[];
+} {
+  return {
+    headline: [
+      { label: "Kits en red", value: "1,248", tone: "dark" },
+      { label: "Promedio de progreso", value: "72%", tone: "green" },
+      { label: "Colegios activos", value: "12", tone: "innova" },
+    ],
+    filters: ["Todos", "Básica", "Media", "Renca", "Piloto"],
+    schools: [
+      { school: "Colegio Piloto Central", level: "Básica Media", activeKits: 18, completionRate: 84, avgMinutes: 132 },
+      { school: "Escuela Capitán Pastene", level: "Básica Inicial", activeKits: 11, completionRate: 63, avgMinutes: 94 },
+      { school: "Liceo Innovación Renca", level: "Media", activeKits: 22, completionRate: 76, avgMinutes: 148 },
+      { school: "Colegio Ciudad del Futuro", level: "Básica Media", activeKits: 14, completionRate: 71, avgMinutes: 117 },
+    ],
+    notes: [
+      "La vista municipal es agregada y no muestra datos personales de estudiantes.",
+      "Si un establecimiento baja su completitud, conviene revisar conexión, calibración y estado del kit.",
+      "Los filtros permiten segmentar por nivel o por la red piloto para apoyo territorial.",
+    ],
+  };
+}
+
 export function getAdminMetrics(): {
   activeKits: number;
   teachers: number;

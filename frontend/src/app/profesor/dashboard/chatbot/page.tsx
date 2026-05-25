@@ -6,21 +6,59 @@ import {
   ORIENTATION_QUESTIONS,
   type OrientationArea,
 } from "@/lib/profesor/orientation-qa";
+import {
+  OTTO_SUPPORT_AREA_LABELS,
+  OTTO_SUPPORT_QUESTIONS,
+  type OttoSupportArea,
+} from "@/lib/profesor/otto-support";
 
 const SendIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
     <line x1="22" y1="2" x2="11" y2="13" />
     <polygon points="22 2 15 22 11 13 2 9 22 2" />
   </svg>
 );
 const UserIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
     <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
     <circle cx="12" cy="7" r="4" />
   </svg>
 );
 const BotIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
     <path d="M12 8V4H8" />
     <rect width="16" height="12" x="4" y="8" rx="2" />
     <path d="M2 14h2" />
@@ -30,15 +68,38 @@ const BotIcon = () => (
   </svg>
 );
 
-const AREAS: OrientationArea[] = ["plataforma", "matematicas", "tecnologia", "general"];
+type ChatbotArea = OrientationArea | OttoSupportArea;
+
+const AREAS: ChatbotArea[] = [
+  "plataforma",
+  "matematicas",
+  "tecnologia",
+  "general",
+  "soporte",
+];
+
+const AREA_LABELS: Record<ChatbotArea, string> = {
+  ...ORIENTATION_AREA_LABELS,
+  ...OTTO_SUPPORT_AREA_LABELS,
+};
 
 const PROFESOR_ID = "profesor_demo";
 
 type Msg = { role: "user" | "bot"; text: string };
 
-function groupByTopic(area: OrientationArea) {
-  const map = new Map<string, typeof ORIENTATION_QUESTIONS>();
+type ChatQuestion =
+  | (typeof ORIENTATION_QUESTIONS)[number]
+  | (typeof OTTO_SUPPORT_QUESTIONS)[number];
+
+function groupByTopic(area: ChatbotArea) {
+  const map = new Map<string, ChatQuestion[]>();
   for (const q of ORIENTATION_QUESTIONS) {
+    if (q.area !== area) continue;
+    const list = map.get(q.topic) ?? [];
+    list.push(q);
+    map.set(q.topic, list);
+  }
+  for (const q of OTTO_SUPPORT_QUESTIONS) {
     if (q.area !== area) continue;
     const list = map.get(q.topic) ?? [];
     list.push(q);
@@ -48,13 +109,13 @@ function groupByTopic(area: OrientationArea) {
 }
 
 export default function ChatbotPage() {
-  const [activeArea, setActiveArea] = useState<OrientationArea>("plataforma");
+  const [activeArea, setActiveArea] = useState<ChatbotArea>("plataforma");
   const [filter, setFilter] = useState("");
   const [messages, setMessages] = useState<Msg[]>([
     {
       role: "bot",
       text:
-        "Bienvenido/a. Use la pestaña Plataforma y clase para pasos concretos con esta web (acceso estudiantes, Manual de Armado, Blockly, duración de sesión). Las otras pestañas cubren Matemática, Tecnología y STEAM general con OTTO.\n\nElija un área, filtre si lo desea y pulse una pregunta. Abajo puede usar “Otra consulta” para texto libre (respuestas breves automáticas).",
+        "Bienvenido/a. Use la pestaña Plataforma y clase para pasos concretos con esta web (acceso estudiantes, Manual de Armado, Blockly, duración de sesión). También hay un área de Soporte OTTO con dudas frecuentes de calibración, carga de código y solución de problemas.\n\nElija un área, filtre si lo desea y pulse una pregunta. Abajo puede usar “Otra consulta” para texto libre (respuestas breves automáticas).",
     },
   ]);
   const [input, setInput] = useState("");
@@ -178,7 +239,7 @@ export default function ChatbotPage() {
                       : "bg-gray-100 text-utem-dark hover:bg-gray-200"
                   }`}
                 >
-                  {ORIENTATION_AREA_LABELS[area]}
+                  {AREA_LABELS[area]}
                 </button>
               ))}
             </div>
