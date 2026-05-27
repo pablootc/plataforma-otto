@@ -2,6 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { getApiData } from "@/lib/api-client";
+import { FilterPills } from "@/components/layout/FilterPills";
+import { MissionHeader } from "@/components/layout/MissionHeader";
+import { StatCard } from "@/components/layout/StatCard";
 
 type Tone = "dark" | "green" | "innova";
 type Period = "day" | "week" | "month" | "year";
@@ -28,12 +31,6 @@ type MunicipalDashboard = {
   kitsByEvent: Array<{ evento: string; count: number }>;
   activeKitsInPeriod: number;
   notes: string[];
-};
-
-const toneClass: Record<Tone, string> = {
-  dark: "bg-utem-dark text-white",
-  green: "bg-utem-green text-white",
-  innova: "bg-utem-innova text-white",
 };
 
 const PERIODS: { id: Period; label: string }[] = [
@@ -114,86 +111,53 @@ export default function MunicipalPage() {
     );
   }, [data, selectedFilter]);
 
-  const headline = useMemo(() => {
-    if (!data) return [];
-    return [
-      ...data.headline,
-      {
-        label: "Kits activos en periodo",
-        value: String(data.activeKitsInPeriod),
-        tone: "innova" as const,
-      },
-    ];
-  }, [data]);
-
   const panelCopy = TAB_TITLES[tab];
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-6 sm:px-6 md:px-10">
-      <section className="overflow-hidden rounded-[2.5rem] bg-gradient-hero p-6 text-white shadow-2xl sm:p-10">
-        <div className="max-w-3xl">
-          <p className="mb-3 text-[10px] font-black uppercase tracking-[0.25em] text-white/70">
-            Municipalidad de Renca
-          </p>
-          <h1 className="font-[var(--font-outfit)] text-3xl font-black leading-tight tracking-tighter sm:text-4xl md:text-5xl">
-            Dashboard de métricas para el Agente Municipal
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">
-            Vista agregada y anónima para monitorear uso, progreso y actividad de la red piloto OTTO Robot.
-          </p>
-        </div>
-      </section>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-6 sm:mt-10 space-y-6 sm:space-y-8 pb-8">
+      <MissionHeader
+        title="Dashboard de métricas municipales"
+        description="Vista agregada y anónima para monitorear uso, progreso y actividad de la red piloto OTTO Robot en Renca."
+      />
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {headline.map((item) => (
-          <article key={item.label} className={`rounded-[2rem] p-6 shadow-xl ${toneClass[item.tone]}`}>
-            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-white/70">{item.label}</p>
-            <p className="mt-4 font-[var(--font-outfit)] text-4xl font-black tracking-tighter">{item.value}</p>
-          </article>
+        {(data?.headline ?? []).map((item) => (
+          <StatCard key={item.label} label={item.label} value={item.value} variant={item.tone} />
         ))}
+        {data && (
+          <StatCard
+            label="Kits activos en periodo"
+            value={String(data.activeKitsInPeriod)}
+            variant="innova"
+          />
+        )}
       </section>
 
       <section className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <aside className="rounded-[2rem] bg-white p-6 shadow-xl">
+        <aside className="rounded-[2rem] bg-white p-6 shadow-xl border border-gray-100 h-fit">
           <h2 className="text-sm font-black uppercase tracking-[0.25em] text-gray-400">Periodo</h2>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {PERIODS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setPeriod(p.id)}
-                className={`min-h-[44px] rounded-full px-4 py-2 text-xs font-black uppercase tracking-widest transition-colors ${
-                  period === p.id
-                    ? "bg-utem-dark text-white"
-                    : "bg-gray-100 text-gray-500 hover:bg-gray-200"
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
+          <FilterPills
+            options={PERIODS}
+            value={period}
+            onChange={setPeriod}
+            className="mt-4"
+            activeVariant="dark"
+          />
 
           <h2 className="mt-8 text-sm font-black uppercase tracking-[0.25em] text-gray-400">Vista</h2>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`min-h-[44px] rounded-full px-4 py-2 text-xs font-black uppercase tracking-widest transition-colors ${
-                  tab === t.id
-                    ? "bg-utem-innova text-white"
-                    : "bg-gray-100 text-gray-500 hover:bg-gray-200"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+          <FilterPills
+            options={TABS}
+            value={tab}
+            onChange={setTab}
+            className="mt-4"
+            activeVariant="innova"
+          />
 
           {(tab === "resumen" || tab === "colegios") && (
             <>
-              <h2 className="mt-8 text-sm font-black uppercase tracking-[0.25em] text-gray-400">Filtros rápidos</h2>
+              <h2 className="mt-8 text-sm font-black uppercase tracking-[0.25em] text-gray-400">
+                Filtros rápidos
+              </h2>
               <div className="mt-4 flex flex-wrap gap-2">
                 {(data?.filters ?? []).map((filter) => (
                   <button
@@ -233,11 +197,15 @@ export default function MunicipalPage() {
           </div>
         </aside>
 
-        <section className="overflow-hidden rounded-[2rem] bg-white shadow-xl">
+        <section className="overflow-hidden rounded-[2rem] bg-white shadow-xl border border-gray-100">
           <div className="border-b border-gray-100 p-6">
-            <h2 className="text-2xl font-black tracking-tighter text-utem-dark">{panelCopy.title}</h2>
+            <h2 className="text-2xl font-black tracking-tighter text-utem-dark font-[var(--font-outfit)]">
+              {panelCopy.title}
+            </h2>
             <p className="mt-1 text-sm font-medium text-gray-400">{panelCopy.subtitle}</p>
-            {loading && <p className="mt-3 text-sm font-semibold text-gray-400">Cargando datos...</p>}
+            {loading && (
+              <p className="mt-3 text-sm font-semibold text-gray-400">Cargando datos...</p>
+            )}
           </div>
 
           <div className="overflow-x-auto">
@@ -279,7 +247,9 @@ export default function MunicipalPage() {
           </div>
 
           {error && (
-            <div className="border-t border-gray-100 px-6 py-4 text-sm font-bold text-red-500">{error}</div>
+            <div className="border-t border-gray-100 px-6 py-4 text-sm font-bold text-red-500">
+              {error}
+            </div>
           )}
         </section>
       </section>
@@ -292,11 +262,21 @@ function SchoolsTable({ rows }: { rows: MunicipalDashboard["schools"] }) {
     <table className="w-full text-left">
       <thead className="bg-gray-50">
         <tr>
-          <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400">Establecimiento</th>
-          <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400">Nivel</th>
-          <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400">Kits activos</th>
-          <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400">Completitud</th>
-          <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400">Minutos promedio</th>
+          <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400">
+            Establecimiento
+          </th>
+          <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400">
+            Nivel
+          </th>
+          <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400">
+            Kits activos
+          </th>
+          <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400">
+            Completitud
+          </th>
+          <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400">
+            Minutos promedio
+          </th>
         </tr>
       </thead>
       <tbody className="divide-y divide-gray-100">
@@ -317,7 +297,10 @@ function SchoolsTable({ rows }: { rows: MunicipalDashboard["schools"] }) {
               <td className="px-6 py-5">
                 <div className="flex items-center gap-3">
                   <div className="h-2 w-28 overflow-hidden rounded-full bg-gray-100">
-                    <div className="h-full rounded-full bg-utem-green" style={{ width: `${row.completionRate}%` }} />
+                    <div
+                      className="h-full rounded-full bg-utem-green"
+                      style={{ width: `${row.completionRate}%` }}
+                    />
                   </div>
                   <span className="text-sm font-black text-utem-dark">{row.completionRate}%</span>
                 </div>
@@ -355,7 +338,10 @@ function SimpleTable({
         <thead className="bg-gray-50">
           <tr>
             {headers.map((h) => (
-              <th key={h} className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400">
+              <th
+                key={h}
+                className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400"
+              >
                 {h}
               </th>
             ))}
@@ -364,7 +350,10 @@ function SimpleTable({
         <tbody className="divide-y divide-gray-100">
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={headers.length} className="px-6 py-8 text-center text-sm font-medium text-gray-400">
+              <td
+                colSpan={headers.length}
+                className="px-6 py-8 text-center text-sm font-medium text-gray-400"
+              >
                 Sin datos para mostrar
               </td>
             </tr>

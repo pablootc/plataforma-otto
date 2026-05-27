@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { FilterPills } from "@/components/layout/FilterPills";
+import { MissionHeader } from "@/components/layout/MissionHeader";
 import type {
   HubColegioDto,
   HubCursoDto,
@@ -214,48 +215,22 @@ export default function AdminDashboard() {
     await reloadMonitores(selectedEventoId);
   };
 
-  return (
-    <div className="font-[var(--font-inter)] min-h-screen bg-utem-gray text-utem-dark">
-      {/* ==================== HEADER ==================== */}
-      <div className="bg-white shadow-lg border-b-4 border-orange-400/20">
-        <div className="max-w-6xl mx-auto px-4 py-6">
-          <div className="flex justify-between items-center mb-6">
-            <h1 className="font-[var(--font-outfit)] text-3xl sm:text-4xl font-black text-utem-dark">
-              Dashboard Hub
-            </h1>
-            <Link
-              href="/hub/login/hub"
-              className="bg-orange-500 text-white font-bold px-6 py-3 rounded-full hover:bg-orange-600 transition-colors text-sm sm:text-base"
-            >
-              Cerrar sesión
-            </Link>
-          </div>
-          {/* Navegación */}
-          <div className="flex gap-3 flex-wrap">
-            {(["colegios", "eventos", "monitores"] as View[]).map((viewName) => (
-              <button
-                key={viewName}
-                type="button"
-                onClick={() => setView(viewName)}
-                className={`px-6 py-3 rounded-2xl font-bold transition-all ${
-                  view === viewName
-                    ? "bg-orange-500 text-white shadow-lg"
-                    : "bg-utem-gray border-4 border-orange-400/20 text-utem-dark hover:border-orange-500"
-                }`}
-              >
-                {viewName === "colegios"
-                  ? "🏫 Colegios"
-                  : viewName === "eventos"
-                    ? "🎯 Eventos"
-                    : "👨‍🏫 Monitores"}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+  const viewOptions = [
+    { id: "colegios" as View, label: "Colegios" },
+    { id: "eventos" as View, label: "Eventos" },
+    { id: "monitores" as View, label: "Monitores" },
+  ];
 
-      {/* ==================== CONTENIDO ==================== */}
-      <div className="max-w-6xl mx-auto px-4 py-8">
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-6 sm:mt-10 space-y-6 sm:space-y-8 pb-8">
+      <MissionHeader
+        title="Centro de operaciones Hub"
+        description="Gestiona colegios, cursos, kits, eventos Mi Primer Robot y entregas de monitores en la red piloto OTTO."
+      />
+
+      <FilterPills options={viewOptions} value={view} onChange={setView} activeVariant="innova" />
+
+      <div>
         {loading && (
           <p className="text-center text-gray-500 text-lg font-medium mb-4">Cargando datos del Hub...</p>
         )}
@@ -269,34 +244,34 @@ export default function AdminDashboard() {
             <button
               type="button"
               onClick={() => setShowColegioForm(true)}
-              className="mb-8 bg-orange-500 text-white font-black text-lg px-8 py-4 rounded-2xl sm:rounded-[2rem] shadow-lg hover:bg-orange-600 hover:-translate-y-0.5 transition-all active:scale-[0.99]"
+              className="mb-8 bg-utem-innova text-white font-black text-lg px-8 py-4 rounded-2xl sm:rounded-[2rem] shadow-lg hover:bg-utem-innova hover:-translate-y-0.5 transition-all active:scale-[0.99]"
             >
               + Agregar Colegio
             </button>
 
             {showColegioForm && (
               <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-2xl p-6 sm:p-10 max-w-md w-full border-4 border-orange-400/10">
+                <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-2xl p-6 sm:p-10 max-w-md w-full border-4 border-gray-100">
                   <h2 className="font-[var(--font-outfit)] text-2xl font-black mb-6 text-utem-dark">Nuevo Colegio</h2>
                   <input
                     type="text"
                     placeholder="Nombre del colegio"
                     value={colegioForm.nombre}
                     onChange={(e) => setColegioForm({ ...colegioForm, nombre: e.target.value })}
-                    className="w-full bg-utem-gray border-4 border-transparent focus:border-orange-600 rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-4 font-semibold text-utem-dark outline-none transition-colors"
+                    className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-4 font-semibold text-utem-dark outline-none transition-colors"
                   />
                   <input
                     type="text"
                     placeholder="Dirección"
                     value={colegioForm.direccion}
                     onChange={(e) => setColegioForm({ ...colegioForm, direccion: e.target.value })}
-                    className="w-full bg-utem-gray border-4 border-transparent focus:border-orange-600 rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-6 font-semibold text-utem-dark outline-none transition-colors"
+                    className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-6 font-semibold text-utem-dark outline-none transition-colors"
                   />
                   <div className="flex gap-4">
                     <button type="button" onClick={() => setShowColegioForm(false)} className="flex-1 bg-gray-300 text-utem-dark font-bold px-6 py-3 rounded-2xl hover:bg-gray-400 transition-colors">
                       Cancelar
                     </button>
-                    <button type="button" onClick={() => void handleAddColegio()} className="flex-1 bg-orange-500 text-white font-bold px-6 py-3 rounded-2xl hover:bg-orange-600 transition-colors">
+                    <button type="button" onClick={() => void handleAddColegio()} className="flex-1 bg-utem-innova text-white font-bold px-6 py-3 rounded-2xl hover:bg-utem-innova transition-colors">
                       Guardar
                     </button>
                   </div>
@@ -306,12 +281,12 @@ export default function AdminDashboard() {
 
             <div className="space-y-6">
               {colegios.length === 0 && !loading ? (
-                <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-8 text-center border-4 border-orange-400/10">
+                <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-8 text-center border-4 border-gray-100">
                   <p className="text-gray-500 text-lg font-medium">No hay colegios registrados. ¡Agrega uno para comenzar!</p>
                 </div>
               ) : (
                 colegios.map((colegio) => (
-                  <div key={colegio.id} className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-6 sm:p-8 border-4 border-orange-400/10">
+                  <div key={colegio.id} className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-xl p-6 sm:p-8 border border-gray-100">
                     <div className="flex justify-between items-start mb-6">
                       <div className="flex-1">
                         <h2 className="font-[var(--font-outfit)] text-2xl sm:text-3xl font-black text-utem-dark mb-2">
@@ -320,10 +295,10 @@ export default function AdminDashboard() {
                         <p className="text-utem-dark/60 font-medium">📍 {colegio.direccion}</p>
                         {colegio.eventosAsignados.length > 0 && (
                           <div className="mt-3 pt-3 border-t border-gray-200">
-                            <p className="text-sm font-bold text-orange-600 mb-2">Eventos asignados:</p>
+                            <p className="text-sm font-bold text-utem-innova mb-2">Eventos asignados:</p>
                             <div className="flex flex-wrap gap-2">
                               {colegio.eventosAsignados.map((eventoId) => (
-                                <span key={eventoId} className="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-sm font-semibold">
+                                <span key={eventoId} className="bg-utem-innova/15 text-utem-innova px-3 py-1 rounded-full text-sm font-semibold">
                                   {getEventoNombre(eventoId)}
                                 </span>
                               ))}
@@ -354,7 +329,7 @@ export default function AdminDashboard() {
                         setSelectedColegioId(colegio.id);
                         setShowCursoForm(true);
                       }}
-                      className="mb-6 bg-orange-500 text-white font-bold text-base px-6 py-3 rounded-2xl sm:rounded-[1.5rem] hover:bg-orange-600 transition-colors"
+                      className="mb-6 bg-utem-innova text-white font-bold text-base px-6 py-3 rounded-2xl sm:rounded-[1.5rem] hover:bg-utem-innova transition-colors"
                     >
                       + Agregar Curso
                     </button>
@@ -364,7 +339,7 @@ export default function AdminDashboard() {
                     ) : (
                       <div className="space-y-4">
                         {colegio.cursos.map((curso) => (
-                          <div key={curso.id} className="bg-orange-50 rounded-xl border-4 border-orange-200 p-5">
+                          <div key={curso.id} className="bg-white rounded-xl border border-gray-100 border-t-[8px] border-t-utem-innova shadow-md p-5">
                             <div className="flex justify-between items-center mb-4">
                               <h3 className="font-[var(--font-outfit)] text-xl font-bold text-utem-dark">
                                 Curso: {cursoLabel(curso)}
@@ -379,7 +354,7 @@ export default function AdminDashboard() {
                                 setSelectedCursoId(curso.id);
                                 setShowKitForm(true);
                               }}
-                              className="mb-4 bg-orange-500 text-white font-bold text-sm px-4 py-2 rounded-xl hover:bg-orange-600 transition-colors"
+                              className="mb-4 bg-utem-innova text-white font-bold text-sm px-4 py-2 rounded-xl hover:bg-utem-innova transition-colors"
                             >
                               + Asignar Kit ID
                             </button>
@@ -409,21 +384,21 @@ export default function AdminDashboard() {
 
             {showCursoForm && (
               <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-2xl p-6 sm:p-10 max-w-md w-full border-4 border-orange-400/10">
+                <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-2xl p-6 sm:p-10 max-w-md w-full border-4 border-gray-100">
                   <h2 className="font-[var(--font-outfit)] text-2xl font-black mb-6 text-utem-dark">Nuevo Curso</h2>
                   <input
                     type="text"
                     placeholder="Grado (ej: 1, 2, 3...)"
                     value={cursoForm.grado}
                     onChange={(e) => setCursoForm({ ...cursoForm, grado: e.target.value })}
-                    className="w-full bg-utem-gray border-4 border-transparent focus:border-orange-600 rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-4 font-semibold text-utem-dark outline-none transition-colors"
+                    className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-4 font-semibold text-utem-dark outline-none transition-colors"
                   />
                   <input
                     type="text"
                     placeholder="Letra (opcional, ej: A, B, C...)"
                     value={cursoForm.letra}
                     onChange={(e) => setCursoForm({ ...cursoForm, letra: e.target.value })}
-                    className="w-full bg-utem-gray border-4 border-transparent focus:border-orange-600 rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-6 font-semibold text-utem-dark outline-none transition-colors"
+                    className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-6 font-semibold text-utem-dark outline-none transition-colors"
                   />
                   <div className="flex gap-4">
                     <button
@@ -437,7 +412,7 @@ export default function AdminDashboard() {
                     >
                       Cancelar
                     </button>
-                    <button type="button" onClick={() => void handleAddCurso()} className="flex-1 bg-orange-500 text-white font-bold px-6 py-3 rounded-2xl hover:bg-orange-600 transition-colors">
+                    <button type="button" onClick={() => void handleAddCurso()} className="flex-1 bg-utem-innova text-white font-bold px-6 py-3 rounded-2xl hover:bg-utem-innova transition-colors">
                       Guardar
                     </button>
                   </div>
@@ -447,7 +422,7 @@ export default function AdminDashboard() {
 
             {showKitForm && (
               <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-2xl p-6 sm:p-10 max-w-md w-full border-4 border-orange-400/10">
+                <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-2xl p-6 sm:p-10 max-w-md w-full border-4 border-gray-100">
                   <h2 className="font-[var(--font-outfit)] text-2xl font-black mb-2 text-utem-dark">Asignar Kit ID</h2>
                   <p className="text-sm text-utem-dark/60 font-medium mb-4">
                     Deja vacío para generar un ID automático (RC-xxxx).
@@ -457,7 +432,7 @@ export default function AdminDashboard() {
                     placeholder="Kit ID (opcional)"
                     value={kitForm.kitId}
                     onChange={(e) => setKitForm({ kitId: e.target.value })}
-                    className="w-full bg-utem-gray border-4 border-transparent focus:border-orange-600 rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-6 font-mono font-black text-utem-dark outline-none transition-colors tracking-widest"
+                    className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-6 font-mono font-black text-utem-dark outline-none transition-colors tracking-widest"
                   />
                   <div className="flex gap-4">
                     <button
@@ -471,7 +446,7 @@ export default function AdminDashboard() {
                     >
                       Cancelar
                     </button>
-                    <button type="button" onClick={() => void handleAddKit()} className="flex-1 bg-orange-500 text-white font-bold px-6 py-3 rounded-2xl hover:bg-orange-600 transition-colors">
+                    <button type="button" onClick={() => void handleAddKit()} className="flex-1 bg-utem-innova text-white font-bold px-6 py-3 rounded-2xl hover:bg-utem-innova transition-colors">
                       Asignar
                     </button>
                   </div>
@@ -481,7 +456,7 @@ export default function AdminDashboard() {
 
             {showAsignarEventoModal && selectedColegioForEvent && (
               <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-2xl p-6 sm:p-10 max-w-md w-full border-4 border-orange-400/10">
+                <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-2xl p-6 sm:p-10 max-w-md w-full border-4 border-gray-100">
                   <h2 className="font-[var(--font-outfit)] text-2xl font-black mb-6 text-utem-dark">
                     Asignar Evento a {getColegioNombre(selectedColegioForEvent)}
                   </h2>
@@ -509,7 +484,7 @@ export default function AdminDashboard() {
                             className={`w-full text-left p-4 rounded-xl border-4 transition-all ${
                               isAssigned
                                 ? "bg-gray-100 border-gray-300 opacity-50 cursor-not-allowed"
-                                : "bg-orange-50 border-orange-300 hover:border-orange-600 cursor-pointer"
+                                : "bg-utem-innova/10 border-utem-innova/30 hover:border-utem-innova cursor-pointer"
                             }`}
                           >
                             <p className="font-bold text-utem-dark">{evento.nombre}</p>
@@ -544,34 +519,34 @@ export default function AdminDashboard() {
             <button
               type="button"
               onClick={() => setShowEventoForm(true)}
-              className="mb-8 bg-orange-500 text-white font-black text-lg px-8 py-4 rounded-2xl sm:rounded-[2rem] shadow-lg hover:bg-orange-600 hover:-translate-y-0.5 transition-all active:scale-[0.99]"
+              className="mb-8 bg-utem-innova text-white font-black text-lg px-8 py-4 rounded-2xl sm:rounded-[2rem] shadow-lg hover:bg-utem-innova hover:-translate-y-0.5 transition-all active:scale-[0.99]"
             >
               + Crear Evento
             </button>
 
             {showEventoForm && (
               <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-2xl p-6 sm:p-10 max-w-md w-full border-4 border-orange-400/10">
+                <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-2xl p-6 sm:p-10 max-w-md w-full border-4 border-gray-100">
                   <h2 className="font-[var(--font-outfit)] text-2xl font-black mb-6 text-utem-dark">Nuevo Evento</h2>
                   <input
                     type="text"
                     placeholder="Nombre del evento"
                     value={eventoForm.nombre}
                     onChange={(e) => setEventoForm({ ...eventoForm, nombre: e.target.value })}
-                    className="w-full bg-utem-gray border-4 border-transparent focus:border-orange-600 rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-4 font-semibold text-utem-dark outline-none transition-colors"
+                    className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-4 font-semibold text-utem-dark outline-none transition-colors"
                   />
                   <input
                     type="text"
                     placeholder="Ubicación"
                     value={eventoForm.ubicacion}
                     onChange={(e) => setEventoForm({ ...eventoForm, ubicacion: e.target.value })}
-                    className="w-full bg-utem-gray border-4 border-transparent focus:border-orange-600 rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-4 font-semibold text-utem-dark outline-none transition-colors"
+                    className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-4 font-semibold text-utem-dark outline-none transition-colors"
                   />
                   <textarea
                     placeholder="Descripción breve"
                     value={eventoForm.descripcion}
                     onChange={(e) => setEventoForm({ ...eventoForm, descripcion: e.target.value })}
-                    className="w-full bg-utem-gray border-4 border-transparent focus:border-orange-600 rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-6 font-semibold text-utem-dark outline-none transition-colors resize-none h-24"
+                    className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-6 font-semibold text-utem-dark outline-none transition-colors resize-none h-24"
                   />
                   <div className="flex gap-4">
                     <button
@@ -584,7 +559,7 @@ export default function AdminDashboard() {
                     >
                       Cancelar
                     </button>
-                    <button type="button" onClick={() => void handleAddEvento()} className="flex-1 bg-orange-500 text-white font-bold px-6 py-3 rounded-2xl hover:bg-orange-600 transition-colors">
+                    <button type="button" onClick={() => void handleAddEvento()} className="flex-1 bg-utem-innova text-white font-bold px-6 py-3 rounded-2xl hover:bg-utem-innova transition-colors">
                       Guardar
                     </button>
                   </div>
@@ -594,12 +569,12 @@ export default function AdminDashboard() {
 
             <div className="space-y-6">
               {eventos.length === 0 && !loading ? (
-                <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-8 text-center border-4 border-orange-400/10">
+                <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-8 text-center border-4 border-gray-100">
                   <p className="text-gray-500 text-lg font-medium">No hay eventos creados. ¡Crea uno para comenzar!</p>
                 </div>
               ) : (
                 eventos.map((evento) => (
-                  <div key={evento.id} className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-6 sm:p-8 border-4 border-orange-400/10">
+                  <div key={evento.id} className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-6 sm:p-8 border-4 border-gray-100">
                     <div className="flex justify-between items-start mb-4">
                       <div className="flex-1">
                         <h2 className="font-[var(--font-outfit)] text-2xl sm:text-3xl font-black text-utem-dark mb-2">
@@ -614,10 +589,10 @@ export default function AdminDashboard() {
                     </div>
                     {evento.colegios.length > 0 && (
                       <div className="mt-6 pt-6 border-t border-gray-200">
-                        <p className="text-sm font-bold text-orange-600 mb-3">Colegios asignados:</p>
+                        <p className="text-sm font-bold text-utem-innova mb-3">Colegios asignados:</p>
                         <div className="space-y-2">
                           {evento.colegios.map((colegioId) => (
-                            <div key={colegioId} className="flex justify-between items-center bg-orange-50 p-3 rounded-lg border border-orange-200">
+                            <div key={colegioId} className="flex justify-between items-center bg-utem-innova/10 p-3 rounded-lg border border-utem-innova/20">
                               <span className="font-semibold text-utem-dark">{getColegioNombre(colegioId)}</span>
                               <button type="button" onClick={() => void handleRemoveEventFromColegio(colegioId, evento.id)} className="text-red-500 hover:text-red-700 font-bold text-sm">
                                 Desasignar
@@ -637,12 +612,12 @@ export default function AdminDashboard() {
         {/* ==================== VISTA MONITORES ==================== */}
         {view === "monitores" && (
           <div className="space-y-6">
-            <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-6 sm:p-8 border-4 border-orange-400/10">
-              <label className="block text-sm font-bold text-orange-600 mb-3 uppercase tracking-widest">Evento</label>
+            <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-6 sm:p-8 border-4 border-gray-100">
+              <label className="block text-sm font-bold text-utem-innova mb-3 uppercase tracking-widest">Evento</label>
               <select
                 value={selectedEventoId}
                 onChange={(e) => setSelectedEventoId(e.target.value)}
-                className="w-full bg-utem-gray border-4 border-transparent focus:border-orange-600 rounded-2xl sm:rounded-[2rem] px-6 py-4 font-semibold text-utem-dark outline-none transition-colors"
+                className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl sm:rounded-[2rem] px-6 py-4 font-semibold text-utem-dark outline-none transition-colors"
               >
                 {eventos.length === 0 ? (
                   <option value="">Sin eventos disponibles</option>
@@ -655,7 +630,7 @@ export default function AdminDashboard() {
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
-              <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-6 sm:p-8 border-4 border-orange-400/10">
+              <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-6 sm:p-8 border-4 border-gray-100">
                 <h3 className="font-[var(--font-outfit)] text-xl font-black text-utem-dark mb-4">Monitores</h3>
                 <div className="flex flex-col sm:flex-row gap-3 mb-6">
                   <input
@@ -663,16 +638,16 @@ export default function AdminDashboard() {
                     placeholder="Nombre"
                     value={monitorForm.nombre}
                     onChange={(e) => setMonitorForm({ ...monitorForm, nombre: e.target.value })}
-                    className="flex-1 bg-utem-gray border-4 border-transparent focus:border-orange-600 rounded-2xl px-5 py-3 font-semibold outline-none transition-colors"
+                    className="flex-1 bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl px-5 py-3 font-semibold outline-none transition-colors"
                   />
                   <input
                     type="email"
                     placeholder="Email (opcional)"
                     value={monitorForm.email}
                     onChange={(e) => setMonitorForm({ ...monitorForm, email: e.target.value })}
-                    className="flex-1 bg-utem-gray border-4 border-transparent focus:border-orange-600 rounded-2xl px-5 py-3 font-semibold outline-none transition-colors"
+                    className="flex-1 bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl px-5 py-3 font-semibold outline-none transition-colors"
                   />
-                  <button type="button" onClick={() => void handleAddMonitor()} className="bg-orange-500 text-white font-bold px-6 py-3 rounded-2xl hover:bg-orange-600 transition-colors">
+                  <button type="button" onClick={() => void handleAddMonitor()} className="bg-utem-innova text-white font-bold px-6 py-3 rounded-2xl hover:bg-utem-innova transition-colors">
                     + Agregar
                   </button>
                 </div>
@@ -681,7 +656,7 @@ export default function AdminDashboard() {
                 ) : (
                   <ul className="space-y-2">
                     {monitores.map((m) => (
-                      <li key={m.id} className="flex justify-between items-center bg-orange-50 p-3 rounded-lg border border-orange-200">
+                      <li key={m.id} className="flex justify-between items-center bg-utem-innova/10 p-3 rounded-lg border border-utem-innova/20">
                         <span className="font-semibold text-utem-dark">{m.nombre}</span>
                         <button type="button" onClick={() => void handleDeleteMonitor(m.id)} className="text-red-500 hover:text-red-700 font-bold text-sm">
                           Eliminar
@@ -692,32 +667,32 @@ export default function AdminDashboard() {
                 )}
               </div>
 
-              <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-6 sm:p-8 border-4 border-orange-400/10">
+              <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-6 sm:p-8 border-4 border-gray-100">
                 <h3 className="font-[var(--font-outfit)] text-xl font-black text-utem-dark mb-4">Registrar entrega de kit</h3>
                 <input
                   type="text"
                   placeholder="Kit ID"
                   value={entregaForm.kitId}
                   onChange={(e) => setEntregaForm({ ...entregaForm, kitId: e.target.value })}
-                  className="w-full bg-utem-gray border-4 border-transparent focus:border-orange-600 rounded-2xl px-6 py-4 mb-4 font-mono font-black tracking-widest outline-none transition-colors"
+                  className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl px-6 py-4 mb-4 font-mono font-black tracking-widest outline-none transition-colors"
                 />
                 <select
                   value={entregaForm.monitorId}
                   onChange={(e) => setEntregaForm({ ...entregaForm, monitorId: e.target.value })}
-                  className="w-full bg-utem-gray border-4 border-transparent focus:border-orange-600 rounded-2xl px-6 py-4 mb-6 font-semibold outline-none transition-colors"
+                  className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl px-6 py-4 mb-6 font-semibold outline-none transition-colors"
                 >
                   <option value="">Seleccionar monitor</option>
                   {monitores.map((m) => (
                     <option key={m.id} value={m.id}>{m.nombre}</option>
                   ))}
                 </select>
-                <button type="button" onClick={() => void handleRegisterEntrega()} className="w-full bg-orange-500 text-white font-black text-lg px-6 py-4 rounded-2xl sm:rounded-[2rem] shadow-lg hover:bg-orange-600 hover:-translate-y-0.5 transition-all active:scale-[0.99]">
+                <button type="button" onClick={() => void handleRegisterEntrega()} className="w-full bg-utem-innova text-white font-black text-lg px-6 py-4 rounded-2xl sm:rounded-[2rem] shadow-lg hover:bg-utem-innova hover:-translate-y-0.5 transition-all active:scale-[0.99]">
                   Registrar entrega
                 </button>
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-6 sm:p-8 border-4 border-orange-400/10 overflow-x-auto">
+            <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-6 sm:p-8 border-4 border-gray-100 overflow-x-auto">
               <h3 className="font-[var(--font-outfit)] text-xl font-black text-utem-dark mb-4">Entregas registradas</h3>
               {entregas.length === 0 ? (
                 <p className="text-gray-400 text-sm italic text-center py-6">Aún no hay entregas en este evento</p>
