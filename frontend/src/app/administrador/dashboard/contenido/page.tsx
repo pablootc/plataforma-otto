@@ -10,7 +10,7 @@ type ActividadTipo = "Armado" | "Programación" | "Desafío" | "Matemáticas" | 
 type NivelEtario = "parvularia" | "basica_inicial" | "basica_media";
 
 interface Actividad {
-  id: number;
+  id: string;
   titulo: string;
   tipo: ActividadTipo;
   nivel_etario: NivelEtario;

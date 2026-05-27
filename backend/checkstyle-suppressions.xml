@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+    "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+    "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<!--
+  Supresiones temporales para la capa mock (se elimina en Sprint 1+).
+  No agregar aquí código nuevo de producción.
+-->
+<suppressions>
+  <suppress files="MockDataService\.java" checks=".*"/>
+  <suppress files="controller/AdminController\.java" checks="AvoidStarImport"/>
+  <suppress files="controller/ProfessorController\.java" checks="AvoidStarImport"/>
+  <suppress files="controller/StudentController\.java" checks="AvoidStarImport"/>
+  <suppress files="controller/MunicipalController\.java" checks="AvoidStarImport"/>
+</suppressions>
