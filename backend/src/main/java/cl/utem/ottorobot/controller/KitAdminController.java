@@ -71,7 +71,7 @@ public class KitAdminController {
 
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Audited(accion = "IMPORTAR_CSV_KITS", entidad = "kits")
-    public ResponseEntity<Map<String, String>> importCsv(
+    public ResponseEntity<Map<String, Object>> importCsv(
             @RequestParam("file") MultipartFile file,
             Authentication auth, HttpServletRequest httpReq) throws Exception {
         csvImportService.processAsync(file.getBytes(), uid(auth), ip(httpReq));
@@ -79,7 +79,7 @@ public class KitAdminController {
     }
 
     @PostMapping(value = "/csv", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Map<String, String>> importCsvAlias(
+    public ResponseEntity<Map<String, Object>> importCsvAlias(
             @RequestParam("file") MultipartFile file,
             Authentication auth, HttpServletRequest httpReq) throws Exception {
         return importCsv(file, auth, httpReq);

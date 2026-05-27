@@ -29,7 +29,7 @@ public interface KitRepository extends JpaRepository<Kit, UUID> {
         + "AND (:colegioId IS NULL OR co.id = :colegioId) "
         + "AND (:nivelEtario IS NULL OR c.nivelEtario = :nivelEtario)",
         countQuery = "SELECT COUNT(k) FROM Kit k "
-        + "LEFT JOIN k.curso c "
+        + "LEFT JOIN k.curso c LEFT JOIN c.colegio co "
         + "WHERE k.eliminado = false "
         + "AND (:estado IS NULL OR k.estado = :estado) "
         + "AND (:colegioId IS NULL OR co.id = :colegioId) "
