@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: otto_postgres
+    environment:
+      POSTGRES_DB: otto_robot
+      POSTGRES_USER: otto_user
+      POSTGRES_PASSWORD: otto_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U otto_user -d otto_robot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongodb:
+    image: mongo:7
+    container_name: otto_mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: otto_user
+      MONGO_INITDB_ROOT_PASSWORD: otto_pass
+      MONGO_INITDB_DATABASE: otto_robot
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: otto_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@otto.local
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+
+volumes:
+  postgres_data:
+  mongo_data:
