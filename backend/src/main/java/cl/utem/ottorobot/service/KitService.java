@@ -5,7 +5,6 @@ import cl.utem.ottorobot.dto.CreateKitBatchRequest;
 import cl.utem.ottorobot.dto.CreateKitRequest;
 import cl.utem.ottorobot.dto.KitFrontendView;
 import cl.utem.ottorobot.dto.KitListPayload;
-import cl.utem.ottorobot.dto.KitResponse;
 import cl.utem.ottorobot.dto.UpdateKitRequest;
 import cl.utem.ottorobot.exception.NotFoundException;
 import cl.utem.ottorobot.model.entity.Colegio;
