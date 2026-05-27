@@ -36,29 +36,26 @@ export default function HubWorkerLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-red-100 flex flex-col items-center justify-center p-4">
-      {/* Header */}
-      <Link
-        href="/"
-        className="font-[var(--font-outfit)] text-2xl font-black text-utem-dark tracking-tighter mb-8 hover:opacity-70 transition-opacity flex items-center gap-2"
-      >
-        INNOVA<span className="text-white bg-orange-600 px-3 py-1 rounded-lg">UTEM</span>
-      </Link>
+    <div className="font-[var(--font-inter)] min-h-screen bg-utem-gray text-utem-dark flex flex-col items-center justify-center px-4 py-6 sm:p-6 relative overflow-x-hidden overflow-y-auto pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      {/* Decorative circles */}
+      <div className="absolute top-[-100px] right-[-100px] w-72 sm:w-96 h-72 sm:h-96 bg-orange-400/10 rounded-full blur-[80px] pointer-events-none" aria-hidden />
+      <div className="absolute bottom-[-100px] left-[-100px] w-72 sm:w-96 h-72 sm:h-96 bg-red-500/10 rounded-full blur-[80px] pointer-events-none" aria-hidden />
 
-      {/* Login Card */}
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
-        {/* Title */}
-        <div className="mb-8">
-          <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="32"
-              height="32"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="white"
-              strokeWidth="2"
-            >
+      <div className="w-full max-w-2xl mx-auto relative z-10 flex flex-col gap-4 sm:gap-6">
+        <Link
+          href="/hub/select"
+          className="self-start bg-white text-utem-dark font-bold px-4 py-3 sm:px-6 sm:py-3 rounded-full shadow-md hover:-translate-x-1 transition-transform inline-flex items-center gap-2 min-h-[48px] text-sm sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-600 focus-visible:ring-offset-2"
+        >
+          <span className="text-xl leading-none" aria-hidden>←</span>
+          Atrás
+        </Link>
+
+        <main className="bg-white rounded-2xl sm:rounded-[2.5rem] md:rounded-[3rem] shadow-2xl p-6 sm:p-10 md:p-16 w-full text-center border-4 border-orange-400/10">
+          <div className="w-28 h-20 sm:w-32 sm:h-24 bg-orange-500 mx-auto rounded-2xl sm:rounded-3xl border-b-4 border-utem-dark flex justify-center items-center gap-3 sm:gap-4 mb-6 sm:mb-8">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 bg-white rounded-full flex justify-center items-center shadow-inner">
+              <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 bg-orange-500 rounded-full animate-pulse" />
+            </div>
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" className="sm:w-8 sm:h-8">
               <circle cx="12" cy="12" r="1" />
               <path d="M12 1v6m0 6v6" />
               <path d="M4.22 4.22l4.24 4.24m5.08 5.08l4.24 4.24" />
@@ -66,51 +63,39 @@ export default function HubWorkerLoginPage() {
               <path d="M4.22 19.78l4.24-4.24m5.08-5.08l4.24-4.24" />
             </svg>
           </div>
-          <h1 className="font-[var(--font-outfit)] text-3xl font-black text-utem-dark text-center tracking-tight">
+
+          <h1 className="font-[var(--font-outfit)] text-3xl sm:text-4xl md:text-5xl font-black text-utem-dark mb-3 sm:mb-4 drop-shadow-sm leading-tight">
             Trabajador Hub
           </h1>
-          <p className="text-center text-gray-600 text-sm mt-2 font-medium">
-            Ingresa tus credenciales de acceso al Hub
+          <p className="text-base sm:text-lg md:text-xl text-utem-dark/70 font-medium mb-8 sm:mb-10 max-w-md mx-auto leading-relaxed">
+            Ingresa tus credenciales para acceder al <span className="font-bold text-orange-600">Hub de Innovación</span>
           </p>
-        </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Email Input */}
-          <div>
-            <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
-              Correo Electrónico
-            </label>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-6 max-w-md mx-auto w-full">
+            {/* Email Input */}
             <input
               type="email"
-              id="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="tu.email@hub.innovautem.cl"
+              placeholder="correo@hub.innovautem.cl"
               required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-600 focus:border-transparent transition-all placeholder-gray-400"
+              className="w-full bg-utem-gray border-4 border-transparent focus:border-orange-600 rounded-2xl sm:rounded-[2rem] px-4 sm:px-8 py-4 sm:py-5 min-h-[52px] text-base sm:text-lg font-semibold text-utem-dark outline-none transition-colors"
             />
-          </div>
 
-          {/* Password Input */}
-          <div>
-            <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-2">
-              Contraseña
-            </label>
+            {/* Password Input */}
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
-                id="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="••••••••••••"
                 required
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-600 focus:border-transparent transition-all"
+                className="w-full bg-utem-gray border-4 border-transparent focus:border-orange-600 rounded-2xl sm:rounded-[2rem] px-4 sm:px-8 py-4 sm:py-5 min-h-[52px] text-base sm:text-lg font-semibold text-utem-dark outline-none transition-colors"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors"
+                className="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 text-utem-dark/50 hover:text-utem-dark transition-colors"
               >
                 {showPassword ? (
                   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -125,67 +110,38 @@ export default function HubWorkerLoginPage() {
                 )}
               </button>
             </div>
-          </div>
 
-          {/* Error Message */}
-          {error && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-red-600 text-sm font-medium">
-              {error}
+            {/* Error Message */}
+            {error && (
+              <div className="bg-red-100 border-4 border-red-300 rounded-2xl sm:rounded-[2rem] p-4 text-red-700 text-sm sm:text-base font-bold">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-orange-500 text-white font-black text-lg sm:text-2xl px-6 sm:px-8 py-4 sm:py-5 min-h-[52px] rounded-2xl sm:rounded-[2rem] shadow-lg hover:bg-orange-600 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-[0.99]"
+            >
+              {loading ? "Iniciando..." : "Iniciar Sesión"}
+            </button>
+          </form>
+
+          <div className="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t-2 border-dashed border-utem-dark/10">
+            <div className="flex flex-col gap-3 sm:gap-4 text-sm sm:text-base">
+              <Link href="/hub/login/forgot-password" className="text-orange-600 hover:text-orange-700 font-bold transition-colors">
+                ¿Olvidaste tu contraseña?
+              </Link>
+              <div className="text-utem-dark/60">
+                ¿No tienes cuenta?{" "}
+                <Link href="/hub/register/hub" className="text-orange-600 hover:text-orange-700 font-bold transition-colors">
+                  Solicita acceso aquí
+                </Link>
+              </div>
             </div>
-          )}
-
-          {/* Submit Button */}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-black uppercase tracking-wide py-3 rounded-lg transition-all duration-300 hover:shadow-lg"
-          >
-            {loading ? "Iniciando sesión..." : "Iniciar Sesión"}
-          </button>
-        </form>
-
-        {/* Divider */}
-        <div className="my-6 flex items-center gap-3">
-          <div className="flex-1 h-px bg-gray-200" />
-          <span className="text-gray-400 text-xs font-semibold">O</span>
-          <div className="flex-1 h-px bg-gray-200" />
-        </div>
-
-        {/* Links */}
-        <div className="space-y-3 text-center text-sm">
-          <div>
-            <Link
-              href="/hub/login/forgot-password"
-              className="text-orange-600 hover:text-orange-800 font-semibold transition-colors"
-            >
-              ¿Olvidaste tu contraseña?
-            </Link>
           </div>
-          <div className="text-gray-600">
-            ¿No tienes cuenta?{" "}
-            <Link
-              href="/hub/register/hub"
-              className="text-orange-600 hover:text-orange-800 font-semibold transition-colors"
-            >
-              Solicita acceso aquí
-            </Link>
-          </div>
-        </div>
-
-        {/* Change Role */}
-        <div className="mt-6 pt-6 border-t border-gray-200">
-          <Link
-            href="/hub/select"
-            className="block text-center text-gray-500 hover:text-gray-700 text-sm font-medium transition-colors"
-          >
-            ← Cambiar de rol
-          </Link>
-        </div>
+        </main>
       </div>
-
-      {/* Decoration */}
-      <div className="fixed bottom-0 right-0 w-96 h-96 bg-orange-200/20 rounded-full blur-3xl -z-10" />
-      <div className="fixed top-0 left-0 w-96 h-96 bg-red-200/20 rounded-full blur-3xl -z-10" />
     </div>
   );
 }
