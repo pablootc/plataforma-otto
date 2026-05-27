@@ -5,7 +5,7 @@
     "buildCommand": "cd frontend && npm install -g pnpm --silent && pnpm install && pnpm build"
   },
   "deploy": {
-    "startCommand": "cd frontend && pnpm exec next start -H 0.0.0.0 -p ${PORT:-3000}",
+    "startCommand": "cd frontend && npx next start -H 0.0.0.0 -p ${PORT:-3000}",
     "healthcheckPath": "/",
     "healthcheckTimeout": 60,
     "restartPolicyType": "ON_FAILURE",
