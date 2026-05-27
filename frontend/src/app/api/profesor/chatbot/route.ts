@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     const orientationQuestion = getQuestionById(body.questionId);
     if (orientationQuestion) {
       return Response.json({
-        data: registerChat(body.profesorId, `FAQ:${orientationQuestion.id}`, {
+        data: await registerChat(body.profesorId, `FAQ:${orientationQuestion.id}`, {
           fixedReply: orientationQuestion.answer,
           auditDetail: `Orientación FAQ: ${orientationQuestion.id}`,
         }),
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
         return Response.json({ error: "questionId no válido" }, { status: 404 });
       }
       return Response.json({
-        data: registerChat(body.profesorId, `FAQ:${supportQuestion.id}`, {
+        data: await registerChat(body.profesorId, `FAQ:${supportQuestion.id}`, {
           fixedReply: formatSupportReply(article),
           auditDetail: `Soporte OTTO FAQ: ${supportQuestion.id}`,
         }),
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
   const supportArticle = findOttoSupportArticle(body.prompt);
   if (supportArticle) {
     return Response.json({
-      data: registerChat(body.profesorId, body.prompt.trim(), {
+      data: await registerChat(body.profesorId, body.prompt.trim(), {
         fixedReply: formatSupportReply(supportArticle),
         auditDetail: `Soporte OTTO: ${supportArticle.id}`,
       }),
@@ -80,7 +80,7 @@ export async function POST(request: Request) {
   }
 
   return Response.json({
-    data: registerChat(body.profesorId, body.prompt.trim(), {
+    data: await registerChat(body.profesorId, body.prompt.trim(), {
       auditDetail: "Consulta al asistente IA (texto libre)",
     }),
   });

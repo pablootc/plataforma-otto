@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "count debe ser un número entre 1 y 200" }, { status: 400 });
   }
 
-  const kits = generateKitBatch(body.prefix, count, body.school, body.teacher, body.type);
+  const kits = await generateKitBatch(body.prefix, count, body.school, body.teacher, body.type);
 
   return Response.json({ data: { kits, count: kits.length } }, { status: 201 });
 }

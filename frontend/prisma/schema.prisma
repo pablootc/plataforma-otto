@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RolUsuario {
+  ADMIN
+  PROFESOR
+  MUNICIPAL
+}
+
+enum EstadoUsuario {
+  PENDIENTE
+  ACTIVO
+  INACTIVO
+}
+
+enum NivelEtarioDb {
+  PARVULARIA
+  BASICA_INICIAL
+  BASICA_MEDIA
+}
+
+enum TipoActividadDb {
+  ARMADO
+  CODIGO
+  DESAFIO
+  MATEMATICAS
+  CIENCIAS
+}
+
+enum EstadoKitDb {
+  DISPONIBLE
+  ASIGNADO
+  PRESTADO
+  MANTENIMIENTO
+  INACTIVO
+}
+
+enum EstadoProgresoDb {
+  PENDIENTE
+  EN_PROGRESO
+  COMPLETADO
+}
+
+model Usuario {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  legacyId     Int           @unique @default(autoincrement()) @map("legacy_id")
+  email        String        @unique @db.VarChar(255)
+  nombre       String        @default("") @db.VarChar(255)
+  firebaseUid  String?       @unique @map("firebase_uid") @db.VarChar(128)
+  rol          RolUsuario
+  estado       EstadoUsuario @default(PENDIENTE)
+  colegioNombre String       @default("") @map("colegio_nombre") @db.VarChar(255)
+  creadoEn     DateTime      @default(now()) @map("creado_en") @db.Timestamptz(6)
+  eliminado    Boolean       @default(false)
+  cursos       Curso[]
+
+  @@index([email], map: "idx_usuarios_email")
+  @@map("usuarios")
+}
+
+model Colegio {
+  id        String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  legacyId  Int     @unique @default(autoincrement()) @map("legacy_id")
+  nombre    String  @db.VarChar(255)
+  direccion String  @default("") @db.VarChar(255)
+  comuna    String  @default("Renca") @db.VarChar(100)
+  activo    Boolean @default(true)
+  cursos    Curso[]
+
+  @@map("colegios")
+}
+
+model Curso {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nombre      String        @db.VarChar(255)
+  nivelEtario NivelEtarioDb @map("nivel_etario")
+  colegioId   String        @map("colegio_id") @db.Uuid
+  profesorId  String?       @map("profesor_id") @db.Uuid
+  colegio     Colegio       @relation(fields: [colegioId], references: [id])
+  profesor    Usuario?      @relation(fields: [profesorId], references: [id])
+  kits        Kit[]
+
+  @@index([colegioId], map: "idx_cursos_colegio_id")
+  @@map("cursos")
+}
+
+model Kit {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kitId         String      @unique @map("kit_id") @db.VarChar(20)
+  tipo          String      @default("OTTO DIY") @db.VarChar(50)
+  colegioNombre String      @default("") @map("colegio_nombre") @db.VarChar(255)
+  profesorEmail String      @default("") @map("profesor_email") @db.VarChar(255)
+  cursoId       String?     @map("curso_id") @db.Uuid
+  estado        EstadoKitDb @default(DISPONIBLE)
+  creadoEn      DateTime    @default(now()) @map("creado_en") @db.Timestamptz(6)
+  eliminado     Boolean     @default(false)
+  curso         Curso?      @relation(fields: [cursoId], references: [id])
+  progresos     ProgresoEstudiante[]
+
+  @@index([kitId], map: "idx_kits_kit_id")
+  @@index([cursoId], map: "idx_kits_curso_id")
+  @@map("kits")
+}
+
+model Actividad {
+  id           String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  legacyId     Int             @unique @default(autoincrement()) @map("legacy_id")
+  titulo       String          @db.VarChar(255)
+  tipo         TipoActividadDb
+  nivelEtario  NivelEtarioDb   @map("nivel_etario")
+  duracionMin  Int?            @map("duracion_min")
+  objetivo     String?         @db.Text
+  activa       Boolean         @default(true)
+  eliminado    Boolean         @default(false)
+  progresos    ProgresoEstudiante[]
+
+  @@index([nivelEtario], map: "idx_actividades_nivel_etario")
+  @@map("actividades")
+}
+
+model ProgresoEstudiante {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kitUuid     String           @map("kit_id") @db.Uuid
+  actividadId String           @map("actividad_id") @db.Uuid
+  estado      EstadoProgresoDb @default(PENDIENTE)
+  puntaje     Int              @default(0)
+  timestamp   DateTime         @default(now()) @db.Timestamptz(6)
+  kit         Kit              @relation(fields: [kitUuid], references: [id])
+  actividad   Actividad        @relation(fields: [actividadId], references: [id])
+
+  @@unique([kitUuid, actividadId])
+  @@index([kitUuid], map: "idx_progreso_kit_id")
+  @@map("progreso_estudiante")
+}
+
+model Auditoria {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  legacyId   Int      @unique @default(autoincrement()) @map("legacy_id")
+  usuarioUid String   @map("usuario_uid") @db.VarChar(128)
+  accion     String   @db.VarChar(100)
+  entidad    String?  @db.VarChar(100)
+  entidadId  String?  @map("entidad_id") @db.VarChar(100)
+  ip         String?  @db.VarChar(45)
+  timestamp  DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([usuarioUid], map: "idx_auditoria_usuario_uid")
+  @@index([timestamp], map: "idx_auditoria_timestamp")
+  @@map("auditoria")
+}
+
+model Recurso {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  legacyId     Int           @unique @default(autoincrement()) @map("legacy_id")
+  titulo       String        @db.VarChar(255)
+  categoria    String?       @db.VarChar(50)
+  nivelEtario  String?       @map("nivel_etario") @db.VarChar(30)
+  url          String        @db.Text
+  tipoMime     String?       @map("tipo_mime") @db.VarChar(100)
+  tamano       String        @default("—") @db.VarChar(32)
+  downloads    Int           @default(0)
+  eliminado    Boolean       @default(false)
+  creadoEn     DateTime      @default(now()) @map("creado_en") @db.Timestamptz(6)
+
+  @@index([nivelEtario, categoria], map: "idx_recursos_nivel_etario")
+  @@map("recursos")
+}

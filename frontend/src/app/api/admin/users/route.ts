@@ -8,7 +8,7 @@ interface CreateUserBody {
 }
 
 export async function GET() {
-  return Response.json({ data: listUsers() });
+  return Response.json({ data: await listUsers() });
 }
 
 export async function POST(request: Request) {
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "name, email, role y school son requeridos" }, { status: 400 });
   }
 
-  const created = addUser({
+  const created = await addUser({
     name: body.name,
     email: body.email,
     role: body.role,

@@ -19,7 +19,7 @@ export async function PUT(
   }
 
   const body = (await request.json()) as UpdateResourceBody;
-  const updated = updateResource(numId, body);
+  const updated = await updateResource(numId, body);
   if (!updated) {
     return Response.json({ error: "Recurso no encontrado" }, { status: 404 });
   }
@@ -36,7 +36,7 @@ export async function DELETE(
     return Response.json({ error: "ID inválido" }, { status: 400 });
   }
 
-  const deleted = deleteResource(numId);
+  const deleted = await deleteResource(numId);
   if (!deleted) {
     return Response.json({ error: "Recurso no encontrado" }, { status: 404 });
   }

@@ -1,5 +1,23 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Base de datos (Prisma + PostgreSQL)
+
+1. Levanta Postgres: `docker compose up -d postgres` (desde la raíz del repo).
+2. Copia `DATABASE_URL` de `.env.example` a `frontend/.env`.
+3. Migraciones y datos demo:
+
+```bash
+cd frontend
+corepack enable
+pnpm install
+pnpm db:setup
+pnpm dev
+```
+
+Usa **pnpm** (no npm). Comandos útiles: `pnpm db:migrate`, `pnpm db:seed`.
+
+En Railway: conecta Postgres al servicio frontend; el build corre `prisma migrate deploy` y `prisma db seed` automáticamente.
+
 ## Getting Started
 
 First, run the development server:

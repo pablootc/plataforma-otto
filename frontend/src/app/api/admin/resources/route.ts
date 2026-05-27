@@ -11,7 +11,7 @@ interface CreateResourceBody {
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const query = url.searchParams.get("q") ?? undefined;
-  return Response.json({ data: listResources(query) });
+  return Response.json({ data: await listResources(query) });
 }
 
 export async function POST(request: Request) {
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "title, type, level y category son requeridos" }, { status: 400 });
   }
 
-  const resource = addResource({
+  const resource = await addResource({
     title: body.title,
     type: body.type,
     level: body.level,

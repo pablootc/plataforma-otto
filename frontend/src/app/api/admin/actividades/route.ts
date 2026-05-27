@@ -10,7 +10,7 @@ interface CreateActividadBody {
 }
 
 export async function GET() {
-  return Response.json({ data: listActividades() });
+  return Response.json({ data: await listActividades() });
 }
 
 export async function POST(request: Request) {
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const actividad = addActividad({
+  const actividad = await addActividad({
     titulo: body.titulo,
     tipo: body.tipo,
     nivel_etario: body.nivel_etario,

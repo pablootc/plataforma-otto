@@ -19,7 +19,7 @@ export async function PUT(
   }
 
   const body = (await request.json()) as UpdateUserBody;
-  const updated = updateUser(numId, body);
+  const updated = await updateUser(numId, body);
   if (!updated) {
     return Response.json({ error: "Usuario no encontrado" }, { status: 404 });
   }
@@ -37,7 +37,7 @@ export async function DELETE(
     return Response.json({ error: "ID inválido" }, { status: 400 });
   }
 
-  const deleted = deleteUser(numId);
+  const deleted = await deleteUser(numId);
   if (!deleted) {
     return Response.json({ error: "Usuario no encontrado" }, { status: 404 });
   }

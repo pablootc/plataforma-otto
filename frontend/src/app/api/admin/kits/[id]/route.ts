@@ -13,7 +13,7 @@ export async function PUT(
 ) {
   const { id } = await params;
   const body = (await request.json()) as UpdateKitBody;
-  const updated = updateKit(id, body);
+  const updated = await updateKit(id, body);
   if (!updated) {
     return Response.json({ error: "Kit no encontrado" }, { status: 404 });
   }
@@ -25,7 +25,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  const deleted = deleteKit(id);
+  const deleted = await deleteKit(id);
   if (!deleted) {
     return Response.json({ error: "Kit no encontrado" }, { status: 404 });
   }

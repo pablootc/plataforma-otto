@@ -20,7 +20,7 @@ export async function PUT(
   }
 
   const body = (await request.json()) as UpdateActividadBody;
-  const updated = updateActividad(numId, body);
+  const updated = await updateActividad(numId, body);
   if (!updated) {
     return Response.json({ error: "Actividad no encontrada" }, { status: 404 });
   }
@@ -37,7 +37,7 @@ export async function DELETE(
     return Response.json({ error: "ID inválido" }, { status: 400 });
   }
 
-  const deleted = deleteActividad(numId);
+  const deleted = await deleteActividad(numId);
   if (!deleted) {
     return Response.json({ error: "Actividad no encontrada" }, { status: 404 });
   }

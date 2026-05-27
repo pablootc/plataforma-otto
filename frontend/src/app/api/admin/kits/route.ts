@@ -8,11 +8,9 @@ interface CreateKitBody {
 }
 
 export async function GET() {
+  const [kits, stats] = await Promise.all([listKits(), getKitStats()]);
   return Response.json({
-    data: {
-      kits: listKits(),
-      stats: getKitStats(),
-    },
+    data: { kits, stats },
   });
 }
 
@@ -22,7 +20,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "type, school y teacher son requeridos" }, { status: 400 });
   }
 
-  const kit = addKit({
+  const kit = await addKit({
     type: body.type,
     school: body.school,
     teacher: body.teacher,
