@@ -16,7 +16,7 @@ pnpm dev
 
 Usa **pnpm** (no npm). Comandos útiles: `pnpm db:migrate`, `pnpm db:seed`.
 
-En Railway: conecta Postgres al servicio frontend; el build corre `prisma migrate deploy` y `prisma db seed` automáticamente.
+En Railway: conecta Postgres al servicio frontend; las migraciones corren **al arrancar** (no en build), porque la red interna de Postgres no está disponible durante el build.
 
 ## Getting Started
 

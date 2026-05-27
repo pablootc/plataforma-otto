@@ -2,12 +2,12 @@
   "$schema": "https://railway.app/railway.schema.json",
   "build": {
     "builder": "NIXPACKS",
-    "buildCommand": "corepack enable && pnpm install --frozen-lockfile && npx prisma generate && npx prisma migrate deploy && npx prisma db seed && pnpm build"
+    "buildCommand": "corepack enable && pnpm install --frozen-lockfile && npx prisma generate && pnpm build"
   },
   "deploy": {
-    "startCommand": "npx next start -H 0.0.0.0 -p ${PORT:-3000}",
+    "startCommand": "sh scripts/railway-start.sh",
     "healthcheckPath": "/",
-    "healthcheckTimeout": 60,
+    "healthcheckTimeout": 120,
     "restartPolicyType": "ON_FAILURE",
     "restartPolicyMaxRetries": 3
   }
