@@ -75,7 +75,7 @@ public class KitAdminController {
             @RequestParam("file") MultipartFile file,
             Authentication auth, HttpServletRequest httpReq) throws Exception {
         csvImportService.processAsync(file.getBytes(), uid(auth), ip(httpReq));
-        return ResponseEntity.accepted().body(Map.of("data", Map.of("mensaje", "Importación en proceso")));
+        return ResponseEntity.accepted().body(Map.of("mensaje", "Importación en proceso"));
     }
 
     @PostMapping(value = "/csv", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

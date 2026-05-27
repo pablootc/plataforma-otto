@@ -39,7 +39,7 @@ public record KitFrontendView(
         };
     }
 
-    static EstadoKit fromFrontendStatus(String status) {
+    public static EstadoKit fromFrontendStatus(String status) {
         if (status == null) {
             return EstadoKit.DISPONIBLE;
         }
