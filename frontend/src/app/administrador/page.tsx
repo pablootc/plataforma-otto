@@ -6,15 +6,15 @@ import { useState } from "react";
 
 export default function AdministradorPage() {
   const router = useRouter();
-  const [username, setUsername] = useState("admin");
+  const [username, setUsername] = useState("admin@otto.local");
   const [password, setPassword] = useState("admin");
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (username === "admin" && password === "admin") {
+    if (username === "admin@otto.local" && password === "admin") {
       router.push("/administrador/dashboard");
     } else {
-      alert("Credenciales incorrectas. Intenta con admin / admin");
+      alert("Credenciales incorrectas. Usa admin@otto.local / admin");
     }
   };
 

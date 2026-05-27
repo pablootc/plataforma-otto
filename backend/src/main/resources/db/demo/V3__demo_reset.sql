@@ -20,12 +20,11 @@ TRUNCATE TABLE
 RESTART IDENTITY
 CASCADE;
 
--- 2) Usuarios demo (para login DEV: idToken = email o "dev:<email>")
+-- 2) Solo 2 cuentas demo (login DEV: idToken = email o "dev:<email>")
 INSERT INTO usuarios (id, email, firebase_uid, rol, estado, eliminado)
 VALUES
-  (gen_random_uuid(), 'admin@otto.local',     'admin@otto.local',     'ADMIN',     'ACTIVO', false),
-  (gen_random_uuid(), 'profesor@otto.local',  'profesor@otto.local',  'PROFESOR',  'ACTIVO', false),
-  (gen_random_uuid(), 'municipal@otto.local', 'municipal@otto.local', 'MUNICIPAL', 'ACTIVO', false);
+  (gen_random_uuid(), 'admin@otto.local',    'admin@otto.local',    'ADMIN',    'ACTIVO', false),
+  (gen_random_uuid(), 'profesor@otto.local', 'profesor@otto.local', 'PROFESOR', 'ACTIVO', false);
 
 -- 3) Colegio + curso asignado a profesor
 WITH prof AS (

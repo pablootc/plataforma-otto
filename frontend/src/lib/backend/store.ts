@@ -59,17 +59,13 @@ export interface Actividad {
 }
 
 const users: User[] = [
-  { id: 1, name: "Juan Perez", email: "p1@correo.cl", role: "Profesor", school: "Colegio Piloto Central", status: "Activo" },
-  { id: 2, name: "Maria Garcia", email: "m.garcia@utem.cl", role: "Admin", school: "UTEM - Innova", status: "Activo" },
-  { id: 3, name: "Pedro Soto", email: "psoto@colegio.cl", role: "Profesor", school: "Escuela Capitan Pastene", status: "Pendiente" },
-  { id: 4, name: "Fernanda Rojas", email: "frojas@redpiloto.org", role: "Agente Municipal", school: "Red territorial piloto", status: "Activo" },
+  { id: 1, name: "Admin Demo", email: "admin@otto.local", role: "Admin", school: "UTEM - Innova", status: "Activo" },
+  { id: 2, name: "Profesor Demo", email: "profesor@otto.local", role: "Profesor", school: "Colegio Piloto Central", status: "Activo" },
 ];
 
 const kits: Kit[] = [
-  { id: "RC-1201", type: "OTTO DIY", school: "Colegio Piloto Central", teacher: "Juan Perez", status: "Activo" },
-  { id: "RC-1202", type: "OTTO DIY", school: "Colegio Piloto Central", teacher: "Juan Perez", status: "Activo" },
-  { id: "RC-1301", type: "OTTO Humanoid", school: "UTEM HUB", teacher: "Maria Garcia", status: "En Bodega" },
-  { id: "RC-1404", type: "OTTO DIY", school: "Escuela Capitan Pastene", teacher: "Pedro Soto", status: "Mantenimiento" },
+  { id: "OTTO-0001", type: "OTTO DIY", school: "Colegio Piloto Central", teacher: "profesor@otto.local", status: "Activo" },
+  { id: "OTTO-0002", type: "OTTO DIY", school: "Colegio Piloto Central", teacher: "profesor@otto.local", status: "Activo" },
 ];
 
 const resources: Resource[] = [
@@ -136,9 +132,8 @@ const resources: Resource[] = [
 ];
 
 const auditLogs: AuditLog[] = [
-  { id: 1, user: "admin", action: "Generacion de Batch RC-1400", date: "2026-03-29 12:45", ip: "192.168.1.45" },
-  { id: 2, user: "p1@correo.cl", action: "Inicio de sesion", date: "2026-03-29 11:30", ip: "200.54.12.3" },
-  { id: 3, user: "admin", action: "Modificacion de Guia de Armado", date: "2026-03-28 16:20", ip: "192.168.1.45" },
+  { id: 1, user: "admin@otto.local", action: "Inicio de sesion", date: "2026-03-29 12:45", ip: "127.0.0.1" },
+  { id: 2, user: "profesor@otto.local", action: "Inicio de sesion", date: "2026-03-29 11:30", ip: "127.0.0.1" },
 ];
 
 const colegios: Colegio[] = [

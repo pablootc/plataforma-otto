@@ -6,7 +6,7 @@ import { useState } from "react";
 
 export default function ProfesorPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("p1@correo.cl");
+  const [email, setEmail] = useState("profesor@otto.local");
   const [password, setPassword] = useState("profesor");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
@@ -14,10 +14,10 @@ export default function ProfesorPage() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (email === "p1@correo.cl" && password === "profesor") {
+    if (email === "profesor@otto.local" && password === "profesor") {
       router.push("/profesor/dashboard");
     } else {
-      setError("Credenciales incorrectas. Intenta con p1@correo.cl / profesor");
+      setError("Credenciales incorrectas. Usa profesor@otto.local / profesor");
     }
   };
 

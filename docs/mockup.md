@@ -2,21 +2,16 @@
 
 ### Login
 
-- **Campo**: “Token / idToken”
+- **Campo**: email (o token en modo API)
 - **Botón**: “Ingresar”
-- **Ayuda (solo demo)**: “En modo demo puedes pegar un email (o `dev:<email>`) como token.”
 
-### Dashboards
+### Solo 2 usuarios demo (perfil `SPRING_PROFILES_ACTIVE=demo`)
 
-- **Admin**: gestión de colegios / cursos / kits / usuarios.
-- **Profesor**: curso asignado, lista de kits, acceso a chatbot y recursos.
-- **Municipal**: vista de auditoría y métricas (si aplica).
+| Rol | Email | Contraseña (pantalla web) | `idToken` (API `/api/auth/login`) |
+|-----|-------|---------------------------|-----------------------------------|
+| **Admin** | `admin@otto.local` | `admin` | `admin@otto.local` |
+| **Profesor** | `profesor@otto.local` | `profesor` | `profesor@otto.local` |
 
-### Credenciales DEMO (modo `SPRING_PROFILES_ACTIVE=demo`)
+En modo demo, el backend acepta el email como `idToken` (o `dev:<email>`).
 
-- **Admin**: `admin@otto.local`
-- **Profesor**: `profesor@otto.local`
-- **Municipal**: `municipal@otto.local`
-
-En demo, el `idToken` puede ser el mismo email o `dev:<email>`.
-
+Al arrancar con perfil `demo`, Flyway borra usuarios previos y deja únicamente estas 2 cuentas.
