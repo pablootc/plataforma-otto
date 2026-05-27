@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getApiData } from "@/lib/api-client";
+import { BADGES, getUnlockedIds, type BadgeId } from "@/lib/badges";
+import { BadgeIcon } from "@/components/BadgeIcon";
 
 // Professional SVG Icons
 const FireIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2c1 2 2 3.5 1 5.5-1 2-4 1.5-5 3.5s1 4.5 3 5c-2 1-3 2.5-3 4.5 0 2 1.5 3.5 4 3.5s4-1.5 4-3.5c0-2-1-3.5-3-4.5 2-.5 4-3 3-5s-4-1.5-5-3.5c-1-2 0-3.5 1-5.5Z"/></svg>;
 const SettingsIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>;
 const CodeIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>;
+const LockIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>;
 
 export default function EstudianteDashboard() {
   const [stats, setStats] = useState({
@@ -16,6 +19,7 @@ export default function EstudianteDashboard() {
     currentLevel: "Explorador",
     levelProgress: 0,
   });
+  const [unlockedIds, setUnlockedIds] = useState<BadgeId[]>([]);
 
   useEffect(() => {
     let mounted = true;
@@ -29,6 +33,7 @@ export default function EstudianteDashboard() {
       }
     }
     void load();
+    setUnlockedIds(getUnlockedIds());
     return () => {
       mounted = false;
     };
@@ -104,30 +109,79 @@ export default function EstudianteDashboard() {
           </div>
         </Link>
 
-        {/* Card Recompensas Refinado */}
+        {/* Card Recompensas */}
         <div className="bg-white rounded-2xl sm:rounded-[2.5rem] md:rounded-[3rem] p-5 sm:p-8 md:p-10 shadow-xl border border-gray-100 flex flex-col">
-          <h2 className="text-2xl sm:text-3xl font-black mb-6 sm:mb-8 tracking-tight">Mis Insignias</h2>
-          <div className="flex-1 grid grid-cols-2 gap-3 sm:gap-4">
-             <div className="bg-gray-50 p-4 sm:p-6 rounded-2xl sm:rounded-[2.5rem] border border-gray-100 flex flex-col items-center justify-center text-center hover:bg-white hover:shadow-md transition-all group">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-yellow-400 text-white rounded-2xl flex items-center justify-center mb-2 sm:mb-3 shadow-lg group-hover:rotate-12 transition-transform">
-                   <FireIcon />
-                </div>
-                <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-gray-400">Constructor</span>
-             </div>
-             <div className="bg-gray-50 p-4 sm:p-6 rounded-2xl sm:rounded-[2.5rem] border border-gray-100 flex flex-col items-center justify-center text-center opacity-40 grayscale">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gray-200 text-white rounded-2xl flex items-center justify-center mb-2 sm:mb-3 shadow-inner">
-                   <CodeIcon />
-                </div>
-                <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-gray-400">Master Code</span>
-             </div>
+          <div className="flex items-center justify-between mb-5 sm:mb-6">
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight">Mis Insignias</h2>
+            <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest bg-gray-100 px-3 py-1 rounded-xl">
+              {unlockedIds.length}/{BADGES.length}
+            </span>
           </div>
-          <div className="mt-6 sm:mt-8 pt-6 border-t border-gray-100">
-             <p className="text-center font-black text-[11px] sm:text-[12px] text-utem-dark uppercase tracking-[0.2em] mb-4">Nivel Actual: <span className="text-utem-innova">{stats.currentLevel}</span></p>
-             <div className="w-full bg-gray-100 h-2 rounded-full"><div className="bg-utem-innova h-full rounded-full" style={{ width: `${stats.levelProgress}%` }}></div></div>
+          <div className="flex-1 grid grid-cols-2 gap-2.5 sm:gap-3">
+            {BADGES.slice(0, 4).map(badge => {
+              const unlocked = unlockedIds.includes(badge.id);
+              return (
+                <div
+                  key={badge.id}
+                  className={`p-3 sm:p-4 rounded-2xl border flex flex-col items-center justify-center text-center transition-all group ${
+                    unlocked ? "bg-gray-50 border-gray-100 hover:bg-white hover:shadow-md" : "bg-gray-50 border-gray-100 opacity-35 grayscale"
+                  }`}
+                  title={badge.descripcion}
+                >
+                  <div className={`w-11 h-11 sm:w-12 sm:h-12 ${unlocked ? badge.bgColor : "bg-gray-300"} text-white rounded-2xl flex items-center justify-center mb-2 shadow-sm ${unlocked ? "group-hover:scale-110 transition-transform" : ""}`}>
+                    {unlocked ? <BadgeIcon type={badge.iconType} size={20} /> : <LockIcon />}
+                  </div>
+                  <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-widest text-gray-400 leading-tight">{badge.nombre}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-5 sm:mt-6 pt-5 border-t border-gray-100">
+            <p className="text-center font-black text-[11px] sm:text-[12px] text-utem-dark uppercase tracking-[0.2em] mb-3">
+              Nivel Actual: <span className="text-utem-innova">{stats.currentLevel}</span>
+            </p>
+            <div className="w-full bg-gray-100 h-2 rounded-full">
+              <div className="bg-utem-innova h-full rounded-full" style={{ width: `${stats.levelProgress}%` }} />
+            </div>
           </div>
         </div>
 
       </section>
+
+      {/* Colección completa de insignias */}
+      <section className="bg-white rounded-2xl sm:rounded-[2.5rem] md:rounded-[3rem] p-5 sm:p-8 md:p-10 shadow-xl border border-gray-100">
+        <div className="flex items-center justify-between mb-6 sm:mb-8">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight">Colección de Insignias</h2>
+            <p className="text-gray-400 font-medium mt-1 text-sm">Completa misiones para desbloquear todas las insignias.</p>
+          </div>
+          <span className="text-[11px] font-black text-utem-innova bg-utem-innova/10 px-4 py-2 rounded-2xl uppercase tracking-widest">
+            {unlockedIds.length} / {BADGES.length}
+          </span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-4">
+          {BADGES.map(badge => {
+            const unlocked = unlockedIds.includes(badge.id);
+            return (
+              <div
+                key={badge.id}
+                className={`flex flex-col items-center gap-2.5 p-4 rounded-2xl border-2 transition-all group ${
+                  unlocked ? `${badge.borderColor} bg-white hover:shadow-md hover:-translate-y-0.5` : "border-gray-100 bg-gray-50 opacity-40 grayscale"
+                }`}
+              >
+                <div className={`w-12 h-12 ${unlocked ? badge.bgColor : "bg-gray-300"} text-white rounded-2xl flex items-center justify-center shadow-sm ${unlocked ? "group-hover:scale-110 transition-transform" : ""}`}>
+                  {unlocked ? <BadgeIcon type={badge.iconType} size={22} /> : <LockIcon />}
+                </div>
+                <div className="text-center">
+                  <p className="text-[9px] font-black uppercase tracking-widest text-gray-600 leading-tight">{badge.nombre}</p>
+                  <p className="text-[9px] text-gray-400 font-medium mt-0.5 leading-tight hidden sm:block">{badge.descripcion}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
     </div>
   );
 }
