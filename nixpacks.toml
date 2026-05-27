@@ -1,0 +1,14 @@
+# Railway / Nixpacks — build desde la subcarpeta frontend
+# Este archivo le dice a Nixpacks dónde encontrar la app Next.js
+
+[phases.setup]
+nixPkgs = ["nodejs_20"]
+
+[phases.install]
+cmds = ["npm install -g pnpm", "cd frontend && pnpm install"]
+
+[phases.build]
+cmds = ["cd frontend && pnpm build"]
+
+[start]
+cmd = "cd frontend && pnpm start"
