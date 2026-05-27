@@ -10,6 +10,35 @@ export interface HubCursoDto {
   letra?: string;
   nombre: string;
   kits: HubKitDto[];
+  profesorId?: string | null;
+  profesorNombre?: string;
+  profesorEmail?: string;
+}
+
+export interface HubProfesorDto {
+  id: string;
+  nombre: string;
+  email: string;
+  colegioNombre: string;
+}
+
+export interface HubUsuarioDto {
+  id: string;
+  nombre: string;
+  email: string;
+  rol: string;
+  estado: string;
+  colegioNombre: string;
+}
+
+export interface HubRecursoDto {
+  id: number;
+  title: string;
+  type: string;
+  size: string;
+  category: string;
+  level: string;
+  downloads: number;
 }
 
 export interface HubColegioDto {

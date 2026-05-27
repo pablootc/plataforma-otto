@@ -1,4 +1,9 @@
-import { createHubProfesor } from "@/lib/backend/store";
+import { createHubProfesor, listHubProfesores } from "@/lib/backend/store";
+
+export async function GET() {
+  const data = await listHubProfesores();
+  return Response.json({ data });
+}
 
 export async function POST(request: Request) {
   const body = (await request.json()) as {

@@ -6,7 +6,11 @@ import {
   type HubEventoDto,
   type HubKitDto,
   type HubMonitorDto,
+  type HubProfesorDto,
+  type HubRecursoDto,
+  type HubUsuarioDto,
 } from "../hub-types";
+import { listResources } from "./resources";
 import { pushAudit } from "./audit";
 
 async function nextKitSeq(): Promise<number> {
@@ -27,6 +31,7 @@ export async function listHubColegios(): Promise<HubColegioDto[]> {
       cursos: {
         orderBy: { nombre: "asc" },
         include: {
+          profesor: true,
           kits: {
             where: { eliminado: false },
             orderBy: { kitId: "asc" },
@@ -49,6 +54,9 @@ export async function listHubColegios(): Promise<HubColegioDto[]> {
         letra: cu.letra ?? undefined,
         nombre: cu.nombre,
         kits: cu.kits.map(mapKitRow),
+        profesorId: cu.profesorId,
+        profesorNombre: cu.profesor?.nombre,
+        profesorEmail: cu.profesor?.email,
       }),
     ),
   }));
@@ -124,6 +132,96 @@ export async function deleteHubCurso(id: string): Promise<boolean> {
   await prisma.curso.delete({ where: { id } });
   await pushAudit("hub", `Eliminación de curso ${existing.nombre}`);
   return true;
+}
+
+const ROL_LABEL: Record<string, string> = {
+  ADMIN: "Administrador",
+  PROFESOR: "Profesor",
+  MUNICIPAL: "Agente Municipal",
+};
+
+export async function listHubProfesores(): Promise<HubProfesorDto[]> {
+  const rows = await prisma.usuario.findMany({
+    where: { rol: "PROFESOR", eliminado: false, estado: "ACTIVO" },
+    orderBy: { nombre: "asc" },
+  });
+  return rows.map((u) => ({
+    id: u.id,
+    nombre: u.nombre,
+    email: u.email,
+    colegioNombre: u.colegioNombre,
+  }));
+}
+
+export async function listHubDotacion(): Promise<HubUsuarioDto[]> {
+  const rows = await prisma.usuario.findMany({
+    where: { eliminado: false },
+    orderBy: [{ rol: "asc" }, { nombre: "asc" }],
+  });
+  return rows.map((u) => ({
+    id: u.id,
+    nombre: u.nombre,
+    email: u.email,
+    rol: ROL_LABEL[u.rol] ?? u.rol,
+    estado: u.estado === "ACTIVO" ? "Activo" : u.estado === "PENDIENTE" ? "Pendiente" : "Inactivo",
+    colegioNombre: u.colegioNombre || "—",
+  }));
+}
+
+export async function listHubRecursos(query?: string): Promise<HubRecursoDto[]> {
+  const rows = await listResources(query);
+  return rows.map((r) => ({
+    id: r.id,
+    title: r.title,
+    type: r.type,
+    size: r.size,
+    category: r.category,
+    level: r.level,
+    downloads: r.downloads,
+  }));
+}
+
+export async function assignProfesorToCurso(
+  cursoId: string,
+  profesorId: string | null,
+): Promise<HubCursoDto | null> {
+  const curso = await prisma.curso.findUnique({
+    where: { id: cursoId },
+    include: { colegio: true, profesor: true, kits: { where: { eliminado: false } } },
+  });
+  if (!curso) return null;
+
+  if (profesorId) {
+    const profesor = await prisma.usuario.findFirst({
+      where: { id: profesorId, rol: "PROFESOR", eliminado: false },
+    });
+    if (!profesor) return null;
+  }
+
+  const updated = await prisma.curso.update({
+    where: { id: cursoId },
+    data: { profesorId },
+    include: { profesor: true, kits: { where: { eliminado: false }, orderBy: { kitId: "asc" } } },
+  });
+
+  if (profesorId && updated.profesor) {
+    await prisma.kit.updateMany({
+      where: { cursoId, eliminado: false },
+      data: { profesorEmail: updated.profesor.email },
+    });
+  }
+
+  await pushAudit("hub", `Asignación de profesor a curso ${updated.nombre}`);
+  return {
+    id: updated.id,
+    grado: updated.grado ?? updated.nombre,
+    letra: updated.letra ?? undefined,
+    nombre: updated.nombre,
+    kits: updated.kits.map(mapKitRow),
+    profesorId: updated.profesorId,
+    profesorNombre: updated.profesor?.nombre,
+    profesorEmail: updated.profesor?.email,
+  };
 }
 
 export async function createHubProfesor(input: {

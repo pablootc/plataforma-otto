@@ -9,9 +9,14 @@ import type {
   HubEventoDto,
   HubKitDto,
   HubMonitorDto,
+  HubProfesorDto,
+  HubRecursoDto,
+  HubUsuarioDto,
 } from "@/lib/backend/hub-types";
 
-type View = "colegios" | "eventos" | "monitores";
+type View = "colegios" | "eventos" | "monitores" | "recursos" | "dotacion";
+
+const RESOURCE_CATEGORIES = ["Todos", "Manuales y Guías", "Tutoriales"] as const;
 type EntregaRow = { id: string; kitId: string; monitorNombre: string; entregadoEn: string };
 
 async function hubApi<T>(url: string, init?: RequestInit): Promise<T> {
@@ -55,16 +60,26 @@ export default function AdminDashboard() {
   const [monitorForm, setMonitorForm] = useState({ nombre: "", email: "" });
   const [entregaForm, setEntregaForm] = useState({ kitId: "", monitorId: "" });
 
+  const [profesores, setProfesores] = useState<HubProfesorDto[]>([]);
+  const [dotacion, setDotacion] = useState<HubUsuarioDto[]>([]);
+  const [recursos, setRecursos] = useState<HubRecursoDto[]>([]);
+  const [resourceQuery, setResourceQuery] = useState("");
+  const [resourceCategory, setResourceCategory] = useState<string>("Todos");
+  const [showProfesorForm, setShowProfesorForm] = useState(false);
+  const [profesorForm, setProfesorForm] = useState({ nombre: "", email: "", colegioNombre: "" });
+
   const reload = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [c, e] = await Promise.all([
+      const [c, e, p] = await Promise.all([
         hubApi<HubColegioDto[]>("/api/hub/colegios"),
         hubApi<HubEventoDto[]>("/api/hub/eventos"),
+        hubApi<HubProfesorDto[]>("/api/hub/profesores"),
       ]);
       setColegios(c);
       setEventos(e);
+      setProfesores(p);
       if (!selectedEventoId && e.length > 0) {
         setSelectedEventoId(e[0].id);
       }
@@ -92,6 +107,30 @@ export default function AdminDashboard() {
   useEffect(() => {
     if (selectedEventoId) void reloadMonitores(selectedEventoId);
   }, [selectedEventoId, reloadMonitores]);
+
+  const reloadDotacion = useCallback(async () => {
+    const rows = await hubApi<HubUsuarioDto[]>("/api/hub/dotacion");
+    setDotacion(rows);
+  }, []);
+
+  const reloadRecursos = useCallback(async (q?: string) => {
+    const suffix = q?.trim() ? `?q=${encodeURIComponent(q.trim())}` : "";
+    const rows = await hubApi<HubRecursoDto[]>(`/api/hub/recursos${suffix}`);
+    setRecursos(rows);
+  }, []);
+
+  useEffect(() => {
+    if (view !== "dotacion") return;
+    void reloadDotacion().catch(() => setError("No se pudo cargar la dotación."));
+  }, [view, reloadDotacion]);
+
+  useEffect(() => {
+    if (view !== "recursos") return;
+    const timer = window.setTimeout(() => {
+      void reloadRecursos(resourceQuery).catch(() => setError("No se pudieron cargar los recursos."));
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [view, resourceQuery, reloadRecursos]);
 
   const getColegioNombre = (colegioId: string) =>
     colegios.find((c) => c.id === colegioId)?.nombre ?? "Colegio desconocido";
@@ -215,10 +254,44 @@ export default function AdminDashboard() {
     await reloadMonitores(selectedEventoId);
   };
 
+  const handleAssignProfesor = async (cursoId: string, profesorId: string | null) => {
+    await hubApi(`/api/hub/cursos/${cursoId}/profesor`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ profesorId }),
+    });
+    await reload();
+  };
+
+  const handleAddProfesor = async () => {
+    if (!profesorForm.nombre || !profesorForm.email || !profesorForm.colegioNombre) return;
+    await hubApi("/api/hub/profesores", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(profesorForm),
+    });
+    setProfesorForm({ nombre: "", email: "", colegioNombre: "" });
+    setShowProfesorForm(false);
+    await reload();
+    if (view === "dotacion") await reloadDotacion();
+  };
+
+  const profesoresForColegio = (colegioNombre: string) =>
+    profesores.filter(
+      (p) => p.colegioNombre.toLowerCase() === colegioNombre.toLowerCase(),
+    );
+
+  const filteredRecursos =
+    resourceCategory === "Todos"
+      ? recursos
+      : recursos.filter((r) => r.category === resourceCategory);
+
   const viewOptions = [
     { id: "colegios" as View, label: "Colegios" },
     { id: "eventos" as View, label: "Eventos" },
     { id: "monitores" as View, label: "Monitores" },
+    { id: "recursos" as View, label: "Recursos" },
+    { id: "dotacion" as View, label: "Dotación" },
   ];
 
   return (
@@ -347,6 +420,42 @@ export default function AdminDashboard() {
                               <button type="button" onClick={() => void handleDeleteCurso(curso.id)} className="bg-red-500 text-white font-bold px-3 py-1 rounded-lg text-sm hover:bg-red-600 transition-colors">
                                 Eliminar
                               </button>
+                            </div>
+                            <div className="mb-4 p-4 bg-utem-gray/60 rounded-xl border border-gray-100">
+                              <label className="block text-xs font-bold text-utem-innova uppercase tracking-widest mb-2">
+                                Profesor asignado
+                              </label>
+                              {curso.profesorNombre ? (
+                                <p className="text-sm font-semibold text-utem-dark mb-2">
+                                  {curso.profesorNombre}
+                                  {curso.profesorEmail ? ` · ${curso.profesorEmail}` : ""}
+                                </p>
+                              ) : (
+                                <p className="text-sm text-gray-400 italic mb-2">Sin profesor asignado</p>
+                              )}
+                              <select
+                                value={curso.profesorId ?? ""}
+                                onChange={(e) =>
+                                  void handleAssignProfesor(
+                                    curso.id,
+                                    e.target.value ? e.target.value : null,
+                                  )
+                                }
+                                className="w-full bg-white border-2 border-transparent focus:border-utem-innova rounded-xl px-4 py-3 font-semibold text-utem-dark outline-none transition-colors text-sm"
+                              >
+                                <option value="">Seleccionar profesor…</option>
+                                {profesoresForColegio(colegio.nombre).map((p) => (
+                                  <option key={p.id} value={p.id}>
+                                    {p.nombre} ({p.email})
+                                  </option>
+                                ))}
+                                {profesoresForColegio(colegio.nombre).length === 0 &&
+                                  profesores.map((p) => (
+                                    <option key={p.id} value={p.id}>
+                                      {p.nombre} — {p.colegioNombre}
+                                    </option>
+                                  ))}
+                              </select>
                             </div>
                             <button
                               type="button"
@@ -630,25 +739,29 @@ export default function AdminDashboard() {
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
-              <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-6 sm:p-8 border-4 border-gray-100">
+              <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-6 sm:p-8 border-4 border-gray-100 min-w-0">
                 <h3 className="font-[var(--font-outfit)] text-xl font-black text-utem-dark mb-4">Monitores</h3>
-                <div className="flex flex-col sm:flex-row gap-3 mb-6">
+                <div className="space-y-3 mb-6 min-w-0">
                   <input
                     type="text"
                     placeholder="Nombre"
                     value={monitorForm.nombre}
                     onChange={(e) => setMonitorForm({ ...monitorForm, nombre: e.target.value })}
-                    className="flex-1 bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl px-5 py-3 font-semibold outline-none transition-colors"
+                    className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl px-5 py-3 font-semibold outline-none transition-colors"
                   />
                   <input
                     type="email"
                     placeholder="Email (opcional)"
                     value={monitorForm.email}
                     onChange={(e) => setMonitorForm({ ...monitorForm, email: e.target.value })}
-                    className="flex-1 bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl px-5 py-3 font-semibold outline-none transition-colors"
+                    className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl px-5 py-3 font-semibold outline-none transition-colors"
                   />
-                  <button type="button" onClick={() => void handleAddMonitor()} className="bg-utem-innova text-white font-bold px-6 py-3 rounded-2xl hover:bg-utem-innova transition-colors">
-                    + Agregar
+                  <button
+                    type="button"
+                    onClick={() => void handleAddMonitor()}
+                    className="w-full bg-utem-innova text-white font-bold px-6 py-3 rounded-2xl hover:opacity-90 transition-opacity shrink-0"
+                  >
+                    + Agregar monitor
                   </button>
                 </div>
                 {monitores.length === 0 ? (
@@ -716,6 +829,181 @@ export default function AdminDashboard() {
                   </tbody>
                 </table>
               )}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== VISTA RECURSOS ==================== */}
+        {view === "recursos" && (
+          <div className="space-y-6">
+            <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-6 sm:p-8 border-4 border-gray-100">
+              <h3 className="font-[var(--font-outfit)] text-2xl font-black text-utem-dark mb-2">
+                Material para profesores
+              </h3>
+              <p className="text-utem-dark/60 font-semibold mb-6">
+                Mismo repositorio pedagógico que ven los docentes: guías, manuales y tutoriales.
+              </p>
+              <input
+                type="search"
+                placeholder="Buscar recurso…"
+                value={resourceQuery}
+                onChange={(e) => setResourceQuery(e.target.value)}
+                className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl sm:rounded-[2rem] px-6 py-4 font-semibold text-utem-dark outline-none transition-colors"
+              />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {RESOURCE_CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setResourceCategory(cat)}
+                  className={`min-h-[44px] rounded-full px-4 py-2 text-xs font-black uppercase tracking-widest transition-colors ${
+                    resourceCategory === cat
+                      ? "bg-utem-innova text-white"
+                      : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+            {filteredRecursos.length === 0 ? (
+              <p className="text-gray-400 text-center py-8 italic">No hay recursos para mostrar</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredRecursos.map((res) => (
+                  <div
+                    key={res.id}
+                    className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-6 sm:p-8 border-4 border-gray-100 border-t-[8px] border-t-utem-innova flex flex-col"
+                  >
+                    <span className="text-[10px] font-black uppercase tracking-widest text-utem-innova mb-2">
+                      {res.category}
+                    </span>
+                    <h4 className="font-[var(--font-outfit)] text-lg font-black text-utem-dark mb-2 leading-snug">
+                      {res.title}
+                    </h4>
+                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-auto pt-4">
+                      {res.type} · {res.size} · Nivel {res.level}
+                    </p>
+                    <p className="text-xs text-gray-400 mt-1">{res.downloads} descargas</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ==================== VISTA DOTACIÓN ==================== */}
+        {view === "dotacion" && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h3 className="font-[var(--font-outfit)] text-2xl font-black text-utem-dark">
+                  Dotación de usuarios
+                </h3>
+                <p className="text-utem-dark/60 font-semibold mt-1">
+                  Usuarios de la plataforma y alta de profesores para asignar a cursos.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowProfesorForm(true)}
+                className="bg-utem-innova text-white font-bold text-base px-6 py-3 rounded-2xl sm:rounded-[1.5rem] hover:opacity-90 transition-opacity shrink-0"
+              >
+                + Nuevo profesor
+              </button>
+            </div>
+            <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg border-4 border-gray-100 overflow-x-auto">
+              {dotacion.length === 0 ? (
+                <p className="text-gray-400 text-center py-10 italic">No hay usuarios registrados</p>
+              ) : (
+                <table className="w-full text-left min-w-[640px]">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400">Nombre</th>
+                      <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400">Email</th>
+                      <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400">Rol</th>
+                      <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400">Colegio</th>
+                      <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400">Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {dotacion.map((u) => (
+                      <tr key={u.id}>
+                        <td className="px-6 py-4 font-bold text-utem-dark">{u.nombre}</td>
+                        <td className="px-6 py-4 text-sm text-gray-600">{u.email}</td>
+                        <td className="px-6 py-4 text-sm font-semibold text-utem-innova">{u.rol}</td>
+                        <td className="px-6 py-4 text-sm text-gray-600">{u.colegioNombre}</td>
+                        <td className="px-6 py-4">
+                          <span
+                            className={`text-xs font-black uppercase px-3 py-1 rounded-full ${
+                              u.estado === "Activo"
+                                ? "bg-green-100 text-green-700"
+                                : "bg-gray-100 text-gray-500"
+                            }`}
+                          >
+                            {u.estado}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        )}
+
+        {showProfesorForm && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-2xl p-6 sm:p-10 max-w-md w-full border-4 border-gray-100">
+              <h2 className="font-[var(--font-outfit)] text-2xl font-black mb-6 text-utem-dark">Nuevo profesor</h2>
+              <input
+                type="text"
+                placeholder="Nombre completo"
+                value={profesorForm.nombre}
+                onChange={(e) => setProfesorForm({ ...profesorForm, nombre: e.target.value })}
+                className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl px-6 py-4 mb-4 font-semibold text-utem-dark outline-none transition-colors"
+              />
+              <input
+                type="email"
+                placeholder="Email"
+                value={profesorForm.email}
+                onChange={(e) => setProfesorForm({ ...profesorForm, email: e.target.value })}
+                className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl px-6 py-4 mb-4 font-semibold text-utem-dark outline-none transition-colors"
+              />
+              <input
+                type="text"
+                placeholder="Colegio (nombre exacto)"
+                value={profesorForm.colegioNombre}
+                onChange={(e) => setProfesorForm({ ...profesorForm, colegioNombre: e.target.value })}
+                list="hub-colegios-list"
+                className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl px-6 py-4 mb-6 font-semibold text-utem-dark outline-none transition-colors"
+              />
+              <datalist id="hub-colegios-list">
+                {colegios.map((c) => (
+                  <option key={c.id} value={c.nombre} />
+                ))}
+              </datalist>
+              <div className="flex gap-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowProfesorForm(false);
+                    setProfesorForm({ nombre: "", email: "", colegioNombre: "" });
+                  }}
+                  className="flex-1 bg-gray-300 text-utem-dark font-bold px-6 py-3 rounded-2xl hover:bg-gray-400 transition-colors"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleAddProfesor()}
+                  className="flex-1 bg-utem-innova text-white font-bold px-6 py-3 rounded-2xl hover:opacity-90 transition-opacity"
+                >
+                  Guardar
+                </button>
+              </div>
             </div>
           </div>
         )}
