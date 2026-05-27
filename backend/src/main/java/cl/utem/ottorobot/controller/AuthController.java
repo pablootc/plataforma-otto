@@ -14,6 +14,7 @@ import com.google.firebase.auth.FirebaseToken;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.util.Optional;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,13 +29,16 @@ public class AuthController {
     private final UsuarioRepository usuarioRepository;
     private final RateLimitingService rateLimitingService;
     private final AuditService auditService;
+    private final boolean devBypass;
 
     public AuthController(FirebaseAuthService firebaseAuthService, UsuarioRepository usuarioRepository,
-            RateLimitingService rateLimitingService, AuditService auditService) {
+            RateLimitingService rateLimitingService, AuditService auditService,
+            @Value("${app.auth.dev-bypass:false}") boolean devBypass) {
         this.firebaseAuthService = firebaseAuthService;
         this.usuarioRepository = usuarioRepository;
         this.rateLimitingService = rateLimitingService;
         this.auditService = auditService;
+        this.devBypass = devBypass;
     }
 
     @PostMapping("/login")
@@ -45,14 +49,29 @@ public class AuthController {
             auditService.log("anonymous", "LOGIN_RATE_LIMITED", null, null, ip);
             throw new RateLimitExceededException("Demasiados intentos. Intente en 15 minutos.");
         }
-        Optional<FirebaseToken> tokenOpt = firebaseAuthService.verifyIdToken(req.idToken());
-        if (tokenOpt.isEmpty()) {
-            auditService.log("anonymous", "LOGIN_TOKEN_INVALIDO", null, null, ip);
-            throw new UnauthorizedException("Credenciales inválidas");
+        String rawToken = req.idToken();
+        String uid;
+        String email;
+
+        if (devBypass) {
+            // Dev-only bypass: aceptar token como email o "dev:<email>".
+            String candidate = rawToken != null && rawToken.startsWith("dev:") ? rawToken.substring(4) : rawToken;
+            if (candidate == null || candidate.isBlank() || !candidate.contains("@")) {
+                auditService.log("anonymous", "LOGIN_DEV_TOKEN_INVALIDO", null, null, ip);
+                throw new UnauthorizedException("Credenciales inválidas");
+            }
+            email = candidate.trim();
+            uid = email;
+        } else {
+            Optional<FirebaseToken> tokenOpt = firebaseAuthService.verifyIdToken(rawToken);
+            if (tokenOpt.isEmpty()) {
+                auditService.log("anonymous", "LOGIN_TOKEN_INVALIDO", null, null, ip);
+                throw new UnauthorizedException("Credenciales inválidas");
+            }
+            FirebaseToken decoded = tokenOpt.get();
+            uid = decoded.getUid();
+            email = decoded.getEmail();
         }
-        FirebaseToken decoded = tokenOpt.get();
-        String uid = decoded.getUid();
-        String email = decoded.getEmail();
 
         Optional<Usuario> userOpt = usuarioRepository.findByFirebaseUid(uid);
         if (userOpt.isEmpty() && email != null) {

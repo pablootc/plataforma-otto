@@ -1,0 +1,8 @@
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/demo
+
+app:
+  auth:
+    dev-bypass: true
+
