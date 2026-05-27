@@ -18,16 +18,21 @@ export default function MunicipalLoginPage() {
     setLoading(true);
 
     try {
-      // TODO: Implementar autenticación con backend
+      // Validación de ejemplo: m@1.cl / 1234
+      if (email === "m@1.cl" && password === "1234") {
+        // Usuario de ejemplo - redirige al dashboard municipal
+        router.push("/admin/dashboard");
+        return;
+      }
+
+      // TODO: Integrar con backend para validar credenciales reales
       // const response = await fetch("/api/auth/login/municipal", {
       //   method: "POST",
       //   headers: { "Content-Type": "application/json" },
       //   body: JSON.stringify({ email, password })
       // });
       
-      // Por ahora solo mostramos un mensaje
-      console.log("Login municipal:", { email, password });
-      setError("Integración con backend pendiente");
+      setError("Credenciales inválidas. Usa m@1.cl / 1234 para ejemplo");
     } catch (err) {
       setError("Error al iniciar sesión");
     } finally {
