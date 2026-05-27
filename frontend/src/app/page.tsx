@@ -127,7 +127,7 @@ export default function Home() {
           <HomeNavMenuButton onOpen={() => setSideMenuOpen(true)} expanded={sideMenuOpen} />
         </div>
         <div className="hidden md:flex gap-4 items-center">
-          <Link href="/administrador" className="text-white/50 hover:text-white/80 text-[11px] uppercase tracking-widest font-semibold transition-all hidden lg:flex items-center px-3 py-1 rounded hover:bg-white/10">
+          <Link href="/hub/select" className="text-white/50 hover:text-white/80 text-[11px] uppercase tracking-widest font-semibold transition-all hidden lg:flex items-center px-3 py-1 rounded hover:bg-white/10">
             Hub
           </Link>
           <Link href="/profesor" className="text-white/70 hover:text-white hover:scale-105 text-[14px] font-semibold transition-all">

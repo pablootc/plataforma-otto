@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 
 const NAV_ITEMS = [
   { href: "/", label: "Inicio" },
-  { href: "/administrador", label: "Hub administración" },
+  { href: "/hub/select", label: "Hub" },
   { href: "/profesor", label: "Profesores" },
   { href: "/estudiante", label: "Estudiantes" },
 ] as const;
