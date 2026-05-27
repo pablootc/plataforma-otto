@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { setSessionKitId } from "@/lib/badges";
 
 export default function EstudiantePage() {
   const router = useRouter();
@@ -10,11 +11,10 @@ export default function EstudiantePage() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (kitId === "0000") {
-      router.push("/estudiante/dashboard");
-    } else {
-      alert("ID de Kit incorrecto. Intenta con 0000.");
-    }
+    const trimmed = kitId.trim();
+    if (!trimmed) return;
+    setSessionKitId(trimmed);
+    router.push("/estudiante/dashboard");
   };
 
   return (

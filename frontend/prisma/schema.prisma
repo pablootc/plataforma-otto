@@ -72,6 +72,7 @@ model Colegio {
   comuna    String  @default("Renca") @db.VarChar(100)
   activo    Boolean @default(true)
   cursos    Curso[]
+  eventos   EventoColegio[]
 
   @@map("colegios")
 }
@@ -79,12 +80,15 @@ model Colegio {
 model Curso {
   id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   nombre      String        @db.VarChar(255)
-  nivelEtario NivelEtarioDb @map("nivel_etario")
+  grado       String?       @db.VarChar(20)
+  letra       String?       @db.VarChar(5)
+  nivelEtario NivelEtarioDb @default(BASICA_INICIAL) @map("nivel_etario")
   colegioId   String        @map("colegio_id") @db.Uuid
   profesorId  String?       @map("profesor_id") @db.Uuid
   colegio     Colegio       @relation(fields: [colegioId], references: [id])
   profesor    Usuario?      @relation(fields: [profesorId], references: [id])
   kits        Kit[]
+  entregas    EntregaKit[]
 
   @@index([colegioId], map: "idx_cursos_colegio_id")
   @@map("cursos")
@@ -102,6 +106,8 @@ model Kit {
   eliminado     Boolean     @default(false)
   curso         Curso?      @relation(fields: [cursoId], references: [id])
   progresos     ProgresoEstudiante[]
+  insignias     KitInsignia[]
+  entregas      EntregaKit[]
 
   @@index([kitId], map: "idx_kits_kit_id")
   @@index([cursoId], map: "idx_kits_curso_id")
@@ -169,4 +175,71 @@ model Recurso {
 
   @@index([nivelEtario, categoria], map: "idx_recursos_nivel_etario")
   @@map("recursos")
+}
+
+model Evento {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  legacyId    Int      @unique @default(autoincrement()) @map("legacy_id")
+  nombre      String   @db.VarChar(255)
+  ubicacion   String   @db.VarChar(255)
+  descripcion String   @db.Text
+  fecha       DateTime @default(now()) @db.Timestamptz(6)
+  activo      Boolean  @default(true)
+  colegios    EventoColegio[]
+  monitores   Monitor[]
+  entregas    EntregaKit[]
+
+  @@map("eventos")
+}
+
+model EventoColegio {
+  eventoId  String  @map("evento_id") @db.Uuid
+  colegioId String  @map("colegio_id") @db.Uuid
+  evento    Evento  @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  colegio   Colegio @relation(fields: [colegioId], references: [id], onDelete: Cascade)
+
+  @@id([eventoId, colegioId])
+  @@map("evento_colegio")
+}
+
+model Monitor {
+  id       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  legacyId Int      @unique @default(autoincrement()) @map("legacy_id")
+  nombre   String   @db.VarChar(255)
+  email    String?  @db.VarChar(255)
+  eventoId String   @map("evento_id") @db.Uuid
+  evento   Evento   @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  entregas EntregaKit[]
+
+  @@index([eventoId], map: "idx_monitores_evento_id")
+  @@map("monitores")
+}
+
+model EntregaKit {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventoId    String   @map("evento_id") @db.Uuid
+  kitUuid     String   @map("kit_id") @db.Uuid
+  monitorId   String   @map("monitor_id") @db.Uuid
+  cursoId     String?  @map("curso_id") @db.Uuid
+  entregadoEn DateTime @default(now()) @map("entregado_en") @db.Timestamptz(6)
+  evento      Evento   @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  kit         Kit      @relation(fields: [kitUuid], references: [id])
+  monitor     Monitor  @relation(fields: [monitorId], references: [id])
+  curso       Curso?   @relation(fields: [cursoId], references: [id])
+
+  @@index([eventoId], map: "idx_entrega_evento_id")
+  @@index([entregadoEn], map: "idx_entrega_entregado_en")
+  @@map("entrega_kit")
+}
+
+model KitInsignia {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kitUuid        String   @map("kit_id") @db.Uuid
+  badgeId        String   @map("badge_id") @db.VarChar(50)
+  desbloqueadoEn DateTime @default(now()) @map("desbloqueado_en") @db.Timestamptz(6)
+  kit            Kit      @relation(fields: [kitUuid], references: [id], onDelete: Cascade)
+
+  @@unique([kitUuid, badgeId])
+  @@index([kitUuid], map: "idx_kit_insignias_kit_id")
+  @@map("kit_insignias")
 }

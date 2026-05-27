@@ -21,7 +21,7 @@ export default function MunicipalLoginPage() {
       // Validación de ejemplo: m@1.cl / 1234
       if (email === "m@1.cl" && password === "1234") {
         // Usuario de ejemplo - redirige al dashboard municipal
-        router.push("/admin/dashboard");
+        router.push("/municipal");
         return;
       }
 

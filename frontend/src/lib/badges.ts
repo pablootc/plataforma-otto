@@ -17,6 +17,37 @@ export interface BadgeDef {
 }
 
 const STORAGE_KEY = "otto_badges_v1";
+const KIT_ID_KEY = "otto_kit_id";
+
+export function getSessionKitId(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return sessionStorage.getItem(KIT_ID_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setSessionKitId(kitId: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.setItem(KIT_ID_KEY, kitId);
+  } catch {
+    // ignore
+  }
+}
+
+async function syncBadgeToServer(kitId: string, badgeId: BadgeId): Promise<void> {
+  try {
+    await fetch("/api/estudiante/badges", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kitId, badgeId }),
+    });
+  } catch {
+    // offline — localStorage remains cache
+  }
+}
 
 export const BADGES: readonly BadgeDef[] = [
   {
@@ -109,5 +140,9 @@ export function unlockBadge(id: BadgeId): boolean {
   if (store.has(id)) return false;
   store.add(id);
   writeStore(store);
+  const kitId = getSessionKitId();
+  if (kitId) {
+    void syncBadgeToServer(kitId, id);
+  }
   return true;
 }

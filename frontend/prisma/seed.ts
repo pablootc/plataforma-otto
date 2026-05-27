@@ -9,6 +9,16 @@ async function main() {
     return;
   }
 
+  const profesor = await prisma.usuario.create({
+    data: {
+      nombre: "Profesor Demo",
+      email: "profesor@otto.local",
+      rol: "PROFESOR",
+      estado: "ACTIVO",
+      colegioNombre: "Colegio Piloto Central",
+    },
+  });
+
   await prisma.usuario.createMany({
     data: [
       {
@@ -19,39 +29,95 @@ async function main() {
         colegioNombre: "UTEM - Innova",
       },
       {
-        nombre: "Profesor Demo",
-        email: "profesor@otto.local",
-        rol: "PROFESOR",
+        nombre: "Agente Municipal",
+        email: "m@1.cl",
+        rol: "MUNICIPAL",
         estado: "ACTIVO",
-        colegioNombre: "Colegio Piloto Central",
+        colegioNombre: "Municipalidad de Renca",
       },
     ],
   });
 
+  const colegioPiloto = await prisma.colegio.create({
+    data: {
+      nombre: "Colegio Piloto Central",
+      direccion: "Av. Los Libertadores 1234",
+      comuna: "Renca",
+    },
+  });
+
   await prisma.colegio.createMany({
     data: [
-      { nombre: "Colegio Piloto Central", direccion: "Av. Los Libertadores 1234", comuna: "Renca" },
       { nombre: "Escuela Capitán Pastene", direccion: "Calle Pastene 456", comuna: "Renca" },
       { nombre: "Instituto Cumbre de Cóndores", direccion: "Pasaje Cóndores 789", comuna: "Renca" },
     ],
   });
 
-  await prisma.kit.createMany({
+  const curso = await prisma.curso.create({
+    data: {
+      nombre: "6A",
+      grado: "6",
+      letra: "A",
+      colegioId: colegioPiloto.id,
+      profesorId: profesor.id,
+    },
+  });
+
+  const kit1 = await prisma.kit.create({
+    data: {
+      kitId: "OTTO-0001",
+      tipo: "OTTO DIY",
+      colegioNombre: colegioPiloto.nombre,
+      profesorEmail: profesor.email,
+      cursoId: curso.id,
+      estado: "ASIGNADO",
+    },
+  });
+
+  await prisma.kit.create({
+    data: {
+      kitId: "OTTO-0002",
+      tipo: "OTTO DIY",
+      colegioNombre: colegioPiloto.nombre,
+      profesorEmail: profesor.email,
+      cursoId: curso.id,
+      estado: "ASIGNADO",
+    },
+  });
+
+  const evento = await prisma.evento.create({
+    data: {
+      nombre: "Mi Primer Robot — Jornada Piloto",
+      ubicacion: "Gimnasio Colegio Piloto Central",
+      descripcion: "Entrega de kits y taller introductorio de armado OTTO.",
+    },
+  });
+
+  await prisma.eventoColegio.create({
+    data: { eventoId: evento.id, colegioId: colegioPiloto.id },
+  });
+
+  const monitor = await prisma.monitor.create({
+    data: {
+      nombre: "Monitor Demo",
+      email: "monitor@otto.local",
+      eventoId: evento.id,
+    },
+  });
+
+  await prisma.entregaKit.create({
+    data: {
+      eventoId: evento.id,
+      kitUuid: kit1.id,
+      monitorId: monitor.id,
+      cursoId: curso.id,
+    },
+  });
+
+  await prisma.kitInsignia.createMany({
     data: [
-      {
-        kitId: "OTTO-0001",
-        tipo: "OTTO DIY",
-        colegioNombre: "Colegio Piloto Central",
-        profesorEmail: "profesor@otto.local",
-        estado: "ASIGNADO",
-      },
-      {
-        kitId: "OTTO-0002",
-        tipo: "OTTO DIY",
-        colegioNombre: "Colegio Piloto Central",
-        profesorEmail: "profesor@otto.local",
-        estado: "ASIGNADO",
-      },
+      { kitUuid: kit1.id, badgeId: "manual-abierto" },
+      { kitUuid: kit1.id, badgeId: "constructor" },
     ],
   });
 
