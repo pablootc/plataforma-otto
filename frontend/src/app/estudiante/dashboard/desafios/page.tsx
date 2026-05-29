@@ -6,6 +6,7 @@ import { unlockBadge, BADGES, type BadgeDef } from "@/lib/badges";
 import { BadgeIcon } from "@/components/BadgeIcon";
 import {
   OTTOBLOCKLY_EMBED_SRC,
+  bindOttoBlocklyDragSafety,
   bindOttoBlocklyResizeObserver,
   scheduleOttoBlocklyResize,
 } from "@/lib/ottoblockly-iframe";
@@ -103,6 +104,7 @@ function PointsToast({ points, onClose }: { points: number | null; onClose: () =
 export default function DesafiosPage() {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const iframeContainerRef = useRef<HTMLDivElement>(null);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [totalPoints, setTotalPoints] = useState(0);
   const [selected, setSelected] = useState<Challenge>(CHALLENGES[0]);
@@ -129,8 +131,16 @@ export default function DesafiosPage() {
     return bindOttoBlocklyResizeObserver(container, iframe);
   }, [activeTab]);
 
+  useEffect(() => {
+    return () => {
+      dragCleanupRef.current?.();
+    };
+  }, []);
+
   const handleIframeLoad = useCallback(() => {
     scheduleOttoBlocklyResize(iframeRef.current);
+    dragCleanupRef.current?.();
+    dragCleanupRef.current = bindOttoBlocklyDragSafety(iframeRef.current);
   }, []);
 
   const handleVerify = useCallback(() => {

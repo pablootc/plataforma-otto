@@ -6,6 +6,7 @@ import { unlockBadge, BADGES, type BadgeDef, getSessionKitId } from "@/lib/badge
 import { BadgeIcon } from "@/components/BadgeIcon";
 import {
   OTTOBLOCKLY_EMBED_SRC,
+  bindOttoBlocklyDragSafety,
   bindOttoBlocklyResizeObserver,
   scheduleOttoBlocklyResize,
 } from "@/lib/ottoblockly-iframe";
@@ -266,6 +267,7 @@ function ChallengesPanel({
 export default function CodigoPage() {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const iframeContainerRef = useRef<HTMLDivElement>(null);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [totalPoints, setTotalPoints] = useState(0);
@@ -319,8 +321,16 @@ export default function CodigoPage() {
     return bindOttoBlocklyResizeObserver(container, iframe);
   }, [panelOpen]);
 
+  useEffect(() => {
+    return () => {
+      dragCleanupRef.current?.();
+    };
+  }, []);
+
   const handleIframeLoad = useCallback(() => {
     scheduleOttoBlocklyResize(iframeRef.current);
+    dragCleanupRef.current?.();
+    dragCleanupRef.current = bindOttoBlocklyDragSafety(iframeRef.current);
   }, []);
 
   const handleVerify = useCallback(() => {

@@ -93,8 +93,20 @@ body.embed .blocklyTreeRow {
 	line-height: 26px !important;
 }
 
-body.embed .blocklyFlyout {
-	max-width: min(280px, 35vw) !important;
+body.embed .blocklyFlyoutBackground {
+	fill: #e6e6e6 !important;
+}
+
+body.embed .blocklyDraggable {
+	cursor: grab;
+}
+
+body.embed .blocklyDragging {
+	cursor: grabbing;
+}
+
+body.embed .blocklySelected {
+	user-select: none;
 }
 
 body.embed #languageMenu,

@@ -4,6 +4,10 @@ type OttoEmbedWindow = Window & {
   OttoEmbed?: {
     resize?: () => void;
     hideLoading?: () => void;
+    terminateDrag?: () => void;
+  };
+  Blockly?: {
+    terminateDrag_?: () => void;
   };
 };
 
@@ -12,6 +16,17 @@ export function resizeOttoBlocklyIframe(iframe: HTMLIFrameElement | null): void 
   const win = iframe.contentWindow as OttoEmbedWindow;
   try {
     win.OttoEmbed?.resize?.();
+  } catch {
+    // cross-origin or not ready
+  }
+}
+
+export function terminateOttoBlocklyDrag(iframe: HTMLIFrameElement | null): void {
+  if (!iframe?.contentWindow) return;
+  const win = iframe.contentWindow as OttoEmbedWindow;
+  try {
+    win.OttoEmbed?.terminateDrag?.();
+    win.Blockly?.terminateDrag_?.();
   } catch {
     // cross-origin or not ready
   }
@@ -34,11 +49,25 @@ export function bindOttoBlocklyResizeObserver(
   let timer: ReturnType<typeof setTimeout> | null = null;
   const ro = new ResizeObserver(() => {
     if (timer) clearTimeout(timer);
-    timer = setTimeout(() => resizeOttoBlocklyIframe(iframe), 150);
+    timer = setTimeout(() => resizeOttoBlocklyIframe(iframe), 200);
   });
   ro.observe(container);
   return () => {
     if (timer) clearTimeout(timer);
     ro.disconnect();
+  };
+}
+
+export function bindOttoBlocklyDragSafety(iframe: HTMLIFrameElement | null): () => void {
+  const onPointerUp = () => {
+    setTimeout(() => terminateOttoBlocklyDrag(iframe), 0);
+  };
+  window.addEventListener("mouseup", onPointerUp);
+  window.addEventListener("pointerup", onPointerUp);
+  window.addEventListener("pointercancel", onPointerUp);
+  return () => {
+    window.removeEventListener("mouseup", onPointerUp);
+    window.removeEventListener("pointerup", onPointerUp);
+    window.removeEventListener("pointercancel", onPointerUp);
   };
 }
