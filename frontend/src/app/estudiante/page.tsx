@@ -7,14 +7,34 @@ import { setSessionKitId } from "@/lib/badges";
 
 export default function EstudiantePage() {
   const router = useRouter();
-  const [kitId, setKitId] = useState("0000");
+  const [kitId, setKitId] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = kitId.trim();
     if (!trimmed) return;
-    setSessionKitId(trimmed);
-    router.push("/estudiante/dashboard");
+
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/estudiante/kit?kitId=${encodeURIComponent(trimmed)}`, {
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        const payload = (await res.json()) as { error?: string };
+        setError(payload.error ?? "ID de kit no válido.");
+        return;
+      }
+      const payload = (await res.json()) as { data: { kitId: string } };
+      setSessionKitId(payload.data.kitId);
+      router.push("/estudiante/dashboard");
+    } catch {
+      setError("No se pudo validar el kit. Intenta de nuevo.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -48,22 +68,33 @@ export default function EstudiantePage() {
             Ingresa el ID secreto de tu <span className="font-bold text-utem-innova">Kit OTTO Robot</span> para entrar a tu perfil.
           </p>
 
-          <form onSubmit={handleLogin} className="flex flex-col gap-4 sm:gap-6 max-w-md mx-auto w-full">
+          <form onSubmit={(e) => void handleLogin(e)} className="flex flex-col gap-4 sm:gap-6 max-w-md mx-auto w-full">
             <input
               type="text"
               value={kitId}
-              onChange={(e) => setKitId(e.target.value)}
+              onChange={(e) => {
+                setKitId(e.target.value);
+                setError("");
+              }}
               placeholder="Escribe tu ID de Kit aquí..."
               className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl sm:rounded-[2rem] px-4 sm:px-8 py-4 sm:py-5 min-h-[52px] text-lg sm:text-2xl font-black text-center text-utem-dark outline-none transition-colors tracking-widest"
               autoComplete="off"
               inputMode="text"
+              required
             />
+
+            {error && (
+              <div className="bg-red-100 border-4 border-red-300 rounded-2xl p-4 text-red-700 text-sm font-bold">
+                {error}
+              </div>
+            )}
 
             <button
               type="submit"
-              className="w-full bg-utem-green text-white font-black text-lg sm:text-2xl px-6 sm:px-8 py-4 sm:py-5 min-h-[52px] rounded-2xl sm:rounded-[2rem] shadow-lg hover:bg-[#008f5a] hover:-translate-y-0.5 transition-all active:scale-[0.99]"
+              disabled={loading || !kitId.trim()}
+              className="w-full bg-utem-green text-white font-black text-lg sm:text-2xl px-6 sm:px-8 py-4 sm:py-5 min-h-[52px] rounded-2xl sm:rounded-[2rem] shadow-lg hover:bg-[#008f5a] hover:-translate-y-0.5 transition-all active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              ¡Entrar a Jugar!
+              {loading ? "Validando..." : "¡Entrar a Jugar!"}
             </button>
           </form>
 

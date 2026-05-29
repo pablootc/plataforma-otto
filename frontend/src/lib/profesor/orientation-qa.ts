@@ -645,7 +645,7 @@ export const ORIENTATION_QUESTIONS: OrientationQuestion[] = [
       "1) Compruebe red y navegador actualizado en los equipos del aula.\n" +
       "2) Abra usted primero la ruta de estudiante (véase la guía de acceso) y verifique que carga el tablero “Mi Centro de Misiones”.\n" +
       "3) Tenga el robot, pilas y espacio de prueba listos antes de pasar a programación en pantalla.\n" +
-      "4) Proyecte o escriba en pizarra la ruta y el ID de kit que usarán (en entorno de prueba suele usarse 0000 según la demo).\n" +
+      "4) Proyecte o escriba en pizarra la ruta y el ID de kit que usarán (asignado por el Hub para cada curso).\n" +
       "5) Si algo falla, recargue la página; en desarrollo local confirme que el servidor de la app está en marcha.",
   },
   {
@@ -655,7 +655,7 @@ export const ORIENTATION_QUESTIONS: OrientationQuestion[] = [
     label: "¿Paso a paso: cómo entran los estudiantes a la plataforma?",
     answer:
       "1) En el navegador vayan a la sección Estudiantes desde la página de inicio o abran la ruta /estudiante.\n" +
-      "2) En el campo del ID del kit escriban el código que usted asignó (en la demo de prueba suele ser 0000).\n" +
+      "2) En el campo del ID del kit escriban el código que usted asignó desde el Hub (por ejemplo OTTO-0001).\n" +
       "3) Pulsen “¡Entrar a Jugar!”: si el ID no coincide con el configurado, la app mostrará un aviso.\n" +
       "4) Tras el ingreso llegan al tablero “Mi Centro de Misiones” con las tarjetas de módulos.\n" +
       "Recuerde: el flujo está pensado sin pedir datos personales del menor; solo el identificador del kit.",

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getApiData } from "@/lib/api-client";
-import { BADGES, getUnlockedIds, type BadgeId } from "@/lib/badges";
+import { BADGES, getSessionKitId, getUnlockedIds, type BadgeId } from "@/lib/badges";
 import { BadgeIcon } from "@/components/BadgeIcon";
 
 // Professional SVG Icons
@@ -24,8 +24,12 @@ export default function EstudianteDashboard() {
   useEffect(() => {
     let mounted = true;
     async function load(): Promise<void> {
+      const kitId = getSessionKitId();
+      if (!kitId) return;
       try {
-        const response = await getApiData<{ streakPoints: number; buildProgress: number; currentLevel: string; levelProgress: number }>("/api/estudiante/dashboard");
+        const response = await getApiData<{ streakPoints: number; buildProgress: number; currentLevel: string; levelProgress: number }>(
+          `/api/estudiante/dashboard?kitId=${encodeURIComponent(kitId)}`,
+        );
         if (!mounted) return;
         setStats(response);
       } catch {
@@ -74,7 +78,7 @@ export default function EstudianteDashboard() {
             <p className="text-gray-500 mb-6 sm:mb-8 font-medium leading-relaxed text-base sm:text-lg">Guía visual detallada para ensamblar el hardware de tu robot OTTO.</p>
             <div className="space-y-4 mb-4">
               <div className="flex items-center justify-between text-xs font-black uppercase tracking-widest text-gray-400">
-                 <span>Progreso Local</span>
+                 <span>Progreso del Kit</span>
                  <span>{stats.buildProgress}%</span>
               </div>
               <div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">

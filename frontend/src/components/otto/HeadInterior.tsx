@@ -77,12 +77,12 @@ export function HeadInterior({ activeComp, onCompClick }: HeadInteriorProps) {
   const usActive = activeComp === "ultrasonic";
 
   return (
-    <div className="relative mx-auto w-[11.5rem] min-w-[11rem] max-w-[13rem] transition-all duration-500 sm:w-[12.5rem]">
-      <div className="relative flex flex-col gap-0 rounded-xl bg-[#00A368]/15 p-2 shadow-lg ring-1 ring-[#003B5C]/20">
-        <Screw className="left-0 top-2" />
-        <Screw className="right-0 top-2" />
-        <Screw className="bottom-1 left-0" />
-        <Screw className="bottom-1 right-0" />
+    <div className="relative mx-auto w-full max-w-[13rem] transition-all duration-500">
+      <div className="relative flex flex-col gap-0 rounded-md bg-[#00A368]/15 p-2 shadow-lg ring-1 ring-[#003B5C]/20">
+        <Screw className="left-1 top-1" />
+        <Screw className="right-1 top-1" />
+        <Screw className="bottom-1 left-1" />
+        <Screw className="bottom-1 right-1" />
         {/* Leyenda pines sensor (como callout naranja del manual) */}
         <div className="mb-1 flex justify-center px-1">
           <div className="rounded-md border-2 border-orange-500 bg-orange-400/95 px-2 py-1 text-[5px] font-black uppercase leading-tight text-white shadow sm:text-[6px]">

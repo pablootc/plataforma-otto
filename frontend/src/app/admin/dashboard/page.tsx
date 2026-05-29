@@ -53,6 +53,7 @@ export default function AdminDashboard() {
   const [showKitForm, setShowKitForm] = useState(false);
   const [selectedCursoId, setSelectedCursoId] = useState<string | null>(null);
   const [kitForm, setKitForm] = useState({ kitId: "" });
+  const [kitFormError, setKitFormError] = useState("");
 
   const [selectedEventoId, setSelectedEventoId] = useState<string>("");
   const [monitores, setMonitores] = useState<HubMonitorDto[]>([]);
@@ -207,16 +208,41 @@ export default function AdminDashboard() {
   };
 
   const handleAddKit = async () => {
-    if (!selectedCursoId) return;
-    await hubApi<HubKitDto>(`/api/hub/cursos/${selectedCursoId}/kits`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(kitForm.kitId ? { kitId: kitForm.kitId } : {}),
-    });
-    setKitForm({ kitId: "" });
-    setShowKitForm(false);
-    setSelectedCursoId(null);
-    await reload();
+    if (!selectedCursoId || !kitForm.kitId.trim()) {
+      setKitFormError("Debes ingresar un ID de kit.");
+      return;
+    }
+    setKitFormError("");
+    try {
+      const res = await fetch(`/api/hub/cursos/${selectedCursoId}/kits`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kitId: kitForm.kitId.trim() }),
+      });
+      if (!res.ok) {
+        const payload = (await res.json()) as { error?: string };
+        setKitFormError(payload.error ?? "No se pudo asignar el kit.");
+        return;
+      }
+      setKitForm({ kitId: "" });
+      setShowKitForm(false);
+      setSelectedCursoId(null);
+      await reload();
+    } catch {
+      setKitFormError("Error de conexión al asignar el kit.");
+    }
+  };
+
+  const handleSuggestKitId = async () => {
+    try {
+      const res = await fetch("/api/hub/kits/suggest", { cache: "no-store" });
+      if (!res.ok) return;
+      const payload = (await res.json()) as { data: { kitId: string } };
+      setKitForm({ kitId: payload.data.kitId });
+      setKitFormError("");
+    } catch {
+      // ignore
+    }
   };
 
   const handleDeleteKit = async (kitId: string) => {
@@ -534,15 +560,29 @@ export default function AdminDashboard() {
                 <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-2xl p-6 sm:p-10 max-w-md w-full border-4 border-gray-100">
                   <h2 className="font-[var(--font-outfit)] text-2xl font-black mb-2 text-utem-dark">Asignar Kit ID</h2>
                   <p className="text-sm text-utem-dark/60 font-medium mb-4">
-                    Deja vacío para generar un ID automático (RC-xxxx).
+                    Ingresa el ID que usará el estudiante para acceder a la plataforma.
                   </p>
                   <input
                     type="text"
-                    placeholder="Kit ID (opcional)"
+                    required
+                    placeholder="Ej: OTTO-0001"
                     value={kitForm.kitId}
-                    onChange={(e) => setKitForm({ kitId: e.target.value })}
-                    className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-6 font-mono font-black text-utem-dark outline-none transition-colors tracking-widest"
+                    onChange={(e) => {
+                      setKitForm({ kitId: e.target.value });
+                      setKitFormError("");
+                    }}
+                    className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-3 font-mono font-black text-utem-dark outline-none transition-colors tracking-widest"
                   />
+                  <button
+                    type="button"
+                    onClick={() => void handleSuggestKitId()}
+                    className="mb-4 w-full rounded-xl border-2 border-utem-innova/30 bg-utem-innova/10 px-4 py-2 text-sm font-bold text-utem-innova transition-colors hover:bg-utem-innova/20"
+                  >
+                    Generar ID sugerido
+                  </button>
+                  {kitFormError && (
+                    <p className="mb-4 text-sm font-bold text-red-600">{kitFormError}</p>
+                  )}
                   <div className="flex gap-4">
                     <button
                       type="button"
@@ -550,12 +590,18 @@ export default function AdminDashboard() {
                         setShowKitForm(false);
                         setSelectedCursoId(null);
                         setKitForm({ kitId: "" });
+                        setKitFormError("");
                       }}
                       className="flex-1 bg-gray-300 text-utem-dark font-bold px-6 py-3 rounded-2xl hover:bg-gray-400 transition-colors"
                     >
                       Cancelar
                     </button>
-                    <button type="button" onClick={() => void handleAddKit()} className="flex-1 bg-utem-innova text-white font-bold px-6 py-3 rounded-2xl hover:bg-utem-innova transition-colors">
+                    <button
+                      type="button"
+                      disabled={!kitForm.kitId.trim()}
+                      onClick={() => void handleAddKit()}
+                      className="flex-1 bg-utem-innova text-white font-bold px-6 py-3 rounded-2xl hover:bg-utem-innova transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                    >
                       Asignar
                     </button>
                   </div>
