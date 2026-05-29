@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { unlockBadge, BADGES, type BadgeDef } from "@/lib/badges";
+import { unlockBadge, BADGES, type BadgeDef, getSessionKitId } from "@/lib/badges";
 import { BadgeIcon } from "@/components/BadgeIcon";
 
 // ─── Utility icons ────────────────────────────────────────────────
@@ -323,10 +323,15 @@ const STEPS: ManualStep[] = [
 
 const PROGRESS_KEY = "otto_manual_progress_v1";
 
+function getProgressKey(): string {
+  const kitId = getSessionKitId();
+  return kitId ? `otto_manual_progress_${kitId.trim().toUpperCase()}_v1` : PROGRESS_KEY;
+}
+
 function loadProgress(): boolean[] {
   if (typeof window === "undefined") return STEPS.map(() => false);
   try {
-    const raw = localStorage.getItem(PROGRESS_KEY);
+    const raw = localStorage.getItem(getProgressKey());
     if (!raw) return STEPS.map(() => false);
     const parsed = JSON.parse(raw) as boolean[];
     return parsed.length === STEPS.length ? parsed : STEPS.map(() => false);
@@ -336,7 +341,7 @@ function loadProgress(): boolean[] {
 }
 
 function saveProgress(p: boolean[]): void {
-  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch { /* noop */ }
+  try { localStorage.setItem(getProgressKey(), JSON.stringify(p)); } catch { /* noop */ }
 }
 
 // ─── Badge toast ──────────────────────────────────────────────────
@@ -453,6 +458,31 @@ export default function ArmadoPage() {
   const [toastBadge, setToastBadge] = useState<BadgeDef | null>(null);
   const [mounted, setMounted] = useState(false);
 
+  const syncManualProgress = useCallback((completedCount: number) => {
+    const kitId = getSessionKitId();
+    if (!kitId) return;
+
+    let estado: "PENDIENTE" | "EN_PROGRESO" | "COMPLETADO" = "PENDIENTE";
+    let puntaje = 0;
+
+    if (completedCount === STEPS.length) {
+      estado = "COMPLETADO";
+      puntaje = 50;
+    } else if (completedCount >= 4) {
+      estado = "EN_PROGRESO";
+      puntaje = 25;
+    } else if (completedCount >= 1) {
+      estado = "EN_PROGRESO";
+      puntaje = 10;
+    }
+
+    void fetch("/api/estudiante/progreso", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kitId, tipoActividad: "ARMADO", estado, puntaje }),
+    }).catch(() => {});
+  }, []);
+
   useEffect(() => {
     const saved = loadProgress();
     setProgress(saved);
@@ -460,10 +490,13 @@ export default function ArmadoPage() {
     setOpenStep(firstIncomplete === -1 ? 0 : firstIncomplete);
     setMounted(true);
 
+    const completed = saved.filter(Boolean).length;
+    syncManualProgress(completed);
+
     if (unlockBadge("manual-abierto")) {
       setToastBadge(BADGES.find(b => b.id === "manual-abierto") ?? null);
     }
-  }, []);
+  }, [syncManualProgress]);
 
   useEffect(() => {
     if (!mounted) return;
@@ -489,9 +522,13 @@ export default function ArmadoPage() {
       saveProgress(next);
       const nextIncomplete = next.findIndex(d => !d);
       setOpenStep(nextIncomplete === -1 ? index : nextIncomplete);
+
+      const completed = next.filter(Boolean).length;
+      syncManualProgress(completed);
+
       return next;
     });
-  }, []);
+  }, [syncManualProgress]);
 
   const dismissToast = useCallback(() => setToastBadge(null), []);
 

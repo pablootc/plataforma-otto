@@ -391,3 +391,43 @@ export async function registerChat(
   await pushAudit(profesorId, action);
   return { reply };
 }
+
+export async function upsertStudentProgress(
+  kitId: string,
+  tipoActividad: "ARMADO" | "CODIGO",
+  estado: "PENDIENTE" | "EN_PROGRESO" | "COMPLETADO",
+  puntaje: number,
+): Promise<{ ok: boolean }> {
+  const normalizedKitId = kitId.trim().toUpperCase();
+  const kit = await prisma.kit.findFirst({
+    where: { kitId: normalizedKitId, eliminado: false },
+  });
+  if (!kit) return { ok: false };
+
+  const actividad = await prisma.actividad.findFirst({
+    where: { tipo: tipoActividad, activa: true, eliminado: false },
+  });
+  if (!actividad) return { ok: false };
+
+  await prisma.progresoEstudiante.upsert({
+    where: {
+      kitUuid_actividadId: {
+        kitUuid: kit.id,
+        actividadId: actividad.id,
+      },
+    },
+    update: {
+      estado,
+      puntaje,
+      timestamp: new Date(),
+    },
+    create: {
+      kitUuid: kit.id,
+      actividadId: actividad.id,
+      estado,
+      puntaje,
+    },
+  });
+
+  return { ok: true };
+}

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { CHALLENGES, validateChallenge, loadChallengeProgress, markChallengeComplete, getChallengeTotalPoints, type Challenge } from "@/lib/challenges";
-import { unlockBadge, BADGES, type BadgeDef } from "@/lib/badges";
+import { unlockBadge, BADGES, type BadgeDef, getSessionKitId } from "@/lib/badges";
 import { BadgeIcon } from "@/components/BadgeIcon";
 
 const OTTOBLOCKLY_SRC = "/ottoblockly/index.html";
@@ -272,15 +272,39 @@ export default function CodigoPage() {
   const dismissBadge = useCallback(() => setToastBadge(null), []);
   const dismissPoints = useCallback(() => setToastPoints(null), []);
 
+  const syncCodingProgress = useCallback((completed: string[], points: number) => {
+    const kitId = getSessionKitId();
+    if (!kitId) return;
+
+    const totalChallenges = CHALLENGES.length;
+    let estado: "PENDIENTE" | "EN_PROGRESO" | "COMPLETADO" = "PENDIENTE";
+
+    if (completed.length === totalChallenges) {
+      estado = "COMPLETADO";
+    } else if (completed.length >= 1) {
+      estado = "EN_PROGRESO";
+    }
+
+    void fetch("/api/estudiante/progreso", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kitId, tipoActividad: "CODIGO", estado, puntaje: points }),
+    }).catch(() => {});
+  }, []);
+
   useEffect(() => {
     const p = loadChallengeProgress();
     setCompletedIds(p.completedIds);
-    setTotalPoints(getChallengeTotalPoints());
+    const ptsTotal = getChallengeTotalPoints();
+    setTotalPoints(ptsTotal);
     setMounted(true);
+
+    syncCodingProgress(p.completedIds, ptsTotal);
+
     if (unlockBadge("primer-codigo")) {
       setToastBadge(BADGES.find(b => b.id === "primer-codigo") ?? null);
     }
-  }, []);
+  }, [syncCodingProgress]);
 
   const handleVerify = useCallback(() => {
     const code = readIframeCode(iframeRef.current);
@@ -303,6 +327,8 @@ export default function CodigoPage() {
       setTotalPoints(newTotal);
       setToastPoints(selected.puntaje);
 
+      syncCodingProgress(updated, newTotal);
+
       if (updated.length === 1 && unlockBadge("pionero")) {
         setTimeout(() => setToastBadge(BADGES.find(b => b.id === "pionero") ?? null), 700);
       } else if (updated.length >= 5 && unlockBadge("master-code")) {
@@ -314,7 +340,7 @@ export default function CodigoPage() {
     }
 
     setTimeout(() => setVerifyResult("idle"), 3000);
-  }, [selected, completedIds, totalPoints]);
+  }, [selected, completedIds, totalPoints, syncCodingProgress]);
 
   const selectChallenge = useCallback((c: Challenge) => {
     setSelected(c);

@@ -26,16 +26,41 @@ export default function EstudianteDashboard() {
     async function load(): Promise<void> {
       const kitId = getSessionKitId();
       if (!kitId) return;
+
+      let localBuildProgress = 0;
+      try {
+        const key = `otto_manual_progress_${kitId.trim().toUpperCase()}_v1`;
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw) as boolean[];
+          const completed = parsed.filter(Boolean).length;
+          const total = parsed.length;
+          if (total > 0) {
+            localBuildProgress = Math.round((completed / total) * 100);
+          }
+        }
+      } catch {
+        // ignore
+      }
+
       const badges = await hydrateBadgesFromServer(kitId);
       if (mounted) setUnlockedIds(badges);
+
       try {
         const response = await getApiData<{ streakPoints: number; buildProgress: number; currentLevel: string; levelProgress: number }>(
           `/api/estudiante/dashboard?kitId=${encodeURIComponent(kitId)}`,
         );
         if (!mounted) return;
-        setStats(response);
+        setStats({
+          ...response,
+          buildProgress: localBuildProgress,
+        });
       } catch {
-        // Keep defaults if request fails.
+        if (!mounted) return;
+        setStats(prev => ({
+          ...prev,
+          buildProgress: localBuildProgress,
+        }));
       }
     }
     void load();
