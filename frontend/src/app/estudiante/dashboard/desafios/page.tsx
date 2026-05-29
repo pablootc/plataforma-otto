@@ -4,8 +4,13 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { CHALLENGES, validateChallenge, loadChallengeProgress, markChallengeComplete, getChallengeTotalPoints, type Challenge } from "@/lib/challenges";
 import { unlockBadge, BADGES, type BadgeDef } from "@/lib/badges";
 import { BadgeIcon } from "@/components/BadgeIcon";
+import {
+  OTTOBLOCKLY_EMBED_SRC,
+  bindOttoBlocklyResizeObserver,
+  scheduleOttoBlocklyResize,
+} from "@/lib/ottoblockly-iframe";
 
-const OTTOBLOCKLY_SRC = "/ottoblockly/index.html";
+const OTTOBLOCKLY_SRC = OTTOBLOCKLY_EMBED_SRC;
 
 function readIframeCode(el: HTMLIFrameElement | null): string {
   if (!el) return "";
@@ -97,6 +102,7 @@ function PointsToast({ points, onClose }: { points: number | null; onClose: () =
 
 export default function DesafiosPage() {
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const iframeContainerRef = useRef<HTMLDivElement>(null);
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [totalPoints, setTotalPoints] = useState(0);
   const [selected, setSelected] = useState<Challenge>(CHALLENGES[0]);
@@ -114,6 +120,17 @@ export default function DesafiosPage() {
     setCompletedIds(p.completedIds);
     setTotalPoints(getChallengeTotalPoints());
     setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    const container = iframeContainerRef.current;
+    const iframe = iframeRef.current;
+    if (!container) return;
+    return bindOttoBlocklyResizeObserver(container, iframe);
+  }, [activeTab]);
+
+  const handleIframeLoad = useCallback(() => {
+    scheduleOttoBlocklyResize(iframeRef.current);
   }, []);
 
   const handleVerify = useCallback(() => {
@@ -340,7 +357,7 @@ export default function DesafiosPage() {
         </div>
 
         {/* Right panel: OttoBlockly iframe */}
-        <div className={`${activeTab === "desafios" ? "hidden" : "flex"} lg:flex flex-1 flex-col overflow-hidden`}>
+        <div ref={iframeContainerRef} className={`${activeTab === "desafios" ? "hidden" : "flex"} lg:flex flex-1 flex-col min-h-0 overflow-hidden`}>
           {/* Verify bar visible on desktop in editor pane */}
           <div className="hidden lg:flex flex-shrink-0 items-center justify-between gap-3 px-4 py-2 bg-white border-b border-gray-200">
             <p className="text-xs font-bold text-gray-500 truncate">
@@ -357,7 +374,8 @@ export default function DesafiosPage() {
             ref={iframeRef}
             title="OttoBlockly - Editor de Desafíos"
             src={OTTOBLOCKLY_SRC}
-            className="w-full flex-1 border-0"
+            onLoad={handleIframeLoad}
+            className="w-full flex-1 min-h-0 border-0"
             sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-downloads allow-modals"
           />
         </div>

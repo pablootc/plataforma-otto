@@ -15,6 +15,9 @@ BlocklyDuino.init = function() {
 	BlocklyDuino.workspace.addChangeListener(BlocklyDuino.renderArduinoCodePreview);
 	BlocklyDuino.loadFile();
 	window.addEventListener('unload', BlocklyDuino.backupBlocks, false);
+	if (window.OttoEmbed && window.OttoEmbed.onReady) {
+		window.OttoEmbed.onReady();
+	}
 };
 BlocklyDuino.loadFile = function() {
 	var urlFile = BlocklyDuino.getStringParamFromUrl('url', '');
