@@ -31,9 +31,14 @@ export function bindOttoBlocklyResizeObserver(
   if (!container || typeof ResizeObserver === "undefined") {
     return () => {};
   }
+  let timer: ReturnType<typeof setTimeout> | null = null;
   const ro = new ResizeObserver(() => {
-    resizeOttoBlocklyIframe(iframe);
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => resizeOttoBlocklyIframe(iframe), 150);
   });
   ro.observe(container);
-  return () => ro.disconnect();
+  return () => {
+    if (timer) clearTimeout(timer);
+    ro.disconnect();
+  };
 }

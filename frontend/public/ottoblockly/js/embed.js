@@ -4,10 +4,21 @@
 	var isEmbed = /[?&]embed=1(?:&|$)/.test(window.location.search);
 	if (!isEmbed) return;
 
+	try {
+		if (!window.localStorage.lang || window.localStorage.lang === 'en') {
+			window.localStorage.lang = 'es';
+		}
+		if (!window.localStorage.card) {
+			window.localStorage.card = 'nano';
+		}
+	} catch (e) { /* noop */ }
+
 	var link = document.createElement('link');
 	link.rel = 'stylesheet';
 	link.href = 'css/embed.css';
 	document.head.appendChild(link);
+
+	var resizeTimer = null;
 
 	function hideLoading() {
 		var el = document.querySelector('.loading');
@@ -24,10 +35,6 @@
 	}
 
 	function resizeWorkspace() {
-		var header = document.getElementById('header');
-		if (header) {
-			document.documentElement.style.setProperty('--otto-toolbar-h', header.offsetHeight + 'px');
-		}
 		if (typeof Blockly === 'undefined' || !BlocklyDuino || !BlocklyDuino.workspace) return;
 		try {
 			if (typeof Blockly.svgResize === 'function') {
@@ -47,25 +54,17 @@
 		}
 	}
 
-	function applyEmbedDefaults() {
-		try {
-			if (!window.localStorage.lang || window.localStorage.lang === 'en') {
-				window.localStorage.lang = 'es';
-			}
-			if (!window.localStorage.card) {
-				window.localStorage.card = 'nano';
-			}
-		} catch (e) { /* noop */ }
+	function debouncedResize() {
+		if (resizeTimer) clearTimeout(resizeTimer);
+		resizeTimer = setTimeout(resizeWorkspace, 150);
 	}
 
 	function bindResizeObservers() {
-		var header = document.getElementById('header');
 		var divBody = document.getElementById('divBody');
 		if (typeof ResizeObserver === 'undefined') return;
 		var ro = new ResizeObserver(function () {
-			resizeWorkspace();
+			debouncedResize();
 		});
-		if (header) ro.observe(header);
 		if (divBody) ro.observe(divBody);
 	}
 
@@ -73,10 +72,9 @@
 		resize: resizeWorkspace,
 		hideLoading: hideLoading,
 		onReady: function () {
-			applyEmbedDefaults();
 			hideLoading();
 			bindResizeObservers();
-			window.addEventListener('resize', resizeWorkspace);
+			window.addEventListener('resize', debouncedResize);
 			scheduleResizeBurst();
 		},
 	};
@@ -85,7 +83,6 @@
 		start: function () {
 			document.body.classList.add('embed');
 			hideLoading();
-			applyEmbedDefaults();
 			BlocklyDuino.init();
 		},
 	};

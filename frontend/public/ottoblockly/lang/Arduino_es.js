@@ -43,6 +43,7 @@ Blockly.Msg.CAT_ARDUINO_IN = "🔛 Entrada/Salida";
 Blockly.Msg.CAT_ARDUINO_OUT = "↪️ Salida";
 Blockly.Msg.CAT_ARDUINO_TIME = "⏱️ Tiempo"; 
 Blockly.Msg.CAT_OTTO = "🤖 Otto";
+Blockly.Msg.CAT_OTTO_LEGS = "🦿 Piernas";
 Blockly.Msg.CAT_OTTO_ARMS = "🦾 Brazos";
 Blockly.Msg.CAT_OTTO_WHEELS = "💿 Ruedas";
 Blockly.Msg.CAT_OTTO_NINJA = "🐱‍👤 Ninja";
@@ -618,6 +619,9 @@ Blockly.Msg.OTTO9_RR="Pie Derecho";
 Blockly.Msg.OTTO9_BUZZER="Buzzer";
 Blockly.Msg.OTTO_HOME_TOOLTIP = "Otto va al origen";
 Blockly.Msg.OTTO_HOME_TEXT = "Configuracion";
+Blockly.Msg.OTTO_BIPED_TEXT = "Bípedo";
+Blockly.Msg.OTTO_NINJA_TEXT = "Ninja";
+Blockly.Msg.OTTO_WHEELS_TEXT = "Ruedas";
 
 ////////////ESCORNABOT Robot////////// ONLY TRANSLATE THE LEFT PART INSIDE ["THIS YES" ,NOT]
 Blockly.Msg.ESCORNABOT_MODE_TEXT="Iniciar Escornabot";
