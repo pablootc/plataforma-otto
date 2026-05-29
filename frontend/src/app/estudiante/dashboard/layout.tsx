@@ -65,6 +65,7 @@ export default function EstudianteDashboardLayout({
       logoutHref="/estudiante"
       navItems={navItems}
       hideMobileNav={isCodigo}
+      hideDesktopNav={isCodigo}
       fillViewport={isCodigo}
       mainClassName={
         isCodigo

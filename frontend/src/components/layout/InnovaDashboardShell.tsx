@@ -20,6 +20,7 @@ type InnovaDashboardShellProps = {
   logoHref?: string;
   accentRing?: "green" | "innova";
   hideMobileNav?: boolean;
+  hideDesktopNav?: boolean;
   mainClassName?: string;
   fillViewport?: boolean;
 };
@@ -33,6 +34,7 @@ export function InnovaDashboardShell({
   logoHref = "/",
   accentRing = "green",
   hideMobileNav = false,
+  hideDesktopNav = false,
   mainClassName,
   fillViewport = false,
 }: InnovaDashboardShellProps) {
@@ -56,7 +58,9 @@ export function InnovaDashboardShell({
   return (
     <div
       className={`bg-gray-100 font-[var(--font-inter)] text-utem-dark flex flex-col ${
-        fillViewport ? "h-dvh max-h-dvh overflow-hidden" : "min-h-screen"
+        fillViewport
+          ? "h-dvh max-h-dvh min-h-[calc(100vh-4rem)] overflow-hidden"
+          : "min-h-screen"
       }`}
     >
       <nav
@@ -74,7 +78,7 @@ export function InnovaDashboardShell({
             </span>
           </Link>
 
-          {navItems.length > 0 && (
+          {navItems.length > 0 && !hideDesktopNav && (
             <div className="hidden md:flex gap-2">
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -112,7 +116,7 @@ export function InnovaDashboardShell({
       <main
         className={
           mainClassName ??
-          `flex-1 ${hideMobileNav || navItems.length === 0 ? "pb-6" : "pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:pb-6"}`
+          `flex-1 min-h-0 ${hideMobileNav || navItems.length === 0 ? "pb-6" : "pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:pb-6"}`
         }
       >
         {children}

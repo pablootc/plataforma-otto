@@ -4,8 +4,13 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { CHALLENGES, validateChallenge, loadChallengeProgress, markChallengeComplete, getChallengeTotalPoints, type Challenge } from "@/lib/challenges";
 import { unlockBadge, BADGES, type BadgeDef, getSessionKitId } from "@/lib/badges";
 import { BadgeIcon } from "@/components/BadgeIcon";
+import {
+  OTTOBLOCKLY_EMBED_SRC,
+  bindOttoBlocklyResizeObserver,
+  scheduleOttoBlocklyResize,
+} from "@/lib/ottoblockly-iframe";
 
-const OTTOBLOCKLY_SRC = "/ottoblockly/index.html";
+const OTTOBLOCKLY_SRC = OTTOBLOCKLY_EMBED_SRC;
 
 function readIframeCode(el: HTMLIFrameElement | null): string {
   if (!el) return "";
@@ -260,6 +265,7 @@ function ChallengesPanel({
 /* ── page ── */
 export default function CodigoPage() {
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const iframeContainerRef = useRef<HTMLDivElement>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [totalPoints, setTotalPoints] = useState(0);
@@ -305,6 +311,17 @@ export default function CodigoPage() {
       setToastBadge(BADGES.find(b => b.id === "primer-codigo") ?? null);
     }
   }, [syncCodingProgress]);
+
+  useEffect(() => {
+    const container = iframeContainerRef.current;
+    const iframe = iframeRef.current;
+    if (!container) return;
+    return bindOttoBlocklyResizeObserver(container, iframe);
+  }, [panelOpen]);
+
+  const handleIframeLoad = useCallback(() => {
+    scheduleOttoBlocklyResize(iframeRef.current);
+  }, []);
 
   const handleVerify = useCallback(() => {
     const code = readIframeCode(iframeRef.current);
@@ -353,14 +370,14 @@ export default function CodigoPage() {
   return (
     <div className="flex flex-col flex-1 min-h-0 w-full bg-white overflow-hidden">
       {/* Header */}
-      <div className="flex-shrink-0 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 border-b border-gray-200 bg-gradient-to-r from-utem-innova/5 to-utem-green/5">
+      <div className="flex-shrink-0 px-3 sm:px-6 lg:px-8 py-2 md:py-2.5 border-b border-gray-200 bg-gradient-to-r from-utem-innova/5 to-utem-green/5">
         <div className="flex items-center justify-between gap-3 sm:gap-4">
-          <div className="min-w-0">
-            <h1 className="text-lg sm:text-2xl lg:text-3xl font-black text-utem-dark uppercase tracking-tight truncate">
+          <div className="min-w-0 flex items-baseline gap-2 sm:gap-3 flex-wrap">
+            <h1 className="text-base sm:text-xl md:text-2xl font-black text-utem-dark uppercase tracking-tight truncate">
               Zona de Código
             </h1>
-            <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500 font-bold uppercase tracking-widest mt-0.5 sm:mt-1 truncate">
-              Programación Visual con OttoBlockly
+            <p className="text-[10px] sm:text-xs text-gray-500 font-bold uppercase tracking-widest truncate hidden sm:inline">
+              OttoBlockly
             </p>
           </div>
 
@@ -392,11 +409,12 @@ export default function CodigoPage() {
       {/* Body */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
         {/* OttoBlockly iframe */}
-        <div className="flex-1 min-w-0 min-h-0 overflow-hidden relative">
+        <div ref={iframeContainerRef} className="flex-1 min-w-0 min-h-0 overflow-hidden relative">
           <iframe
             ref={iframeRef}
             title="OttoBlockly - Zona de Código"
             src={OTTOBLOCKLY_SRC}
+            onLoad={handleIframeLoad}
             className="absolute inset-0 w-full h-full border-0"
             sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-downloads allow-modals"
           />

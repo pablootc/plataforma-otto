@@ -1,0 +1,112 @@
+/* Modo embed: iframe dentro de INNOVA UTEM */
+
+body.embed {
+	background-color: #f3f4f6;
+	overflow: hidden;
+}
+
+body.embed #toptitle {
+	display: none !important;
+}
+
+body.embed #header {
+	position: relative;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: auto;
+	min-height: 44px;
+	width: 100%;
+	padding: 4px 8px;
+	box-sizing: border-box;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 4px;
+}
+
+body.embed #btn_all,
+body.embed #btn_group {
+	position: relative;
+	left: auto;
+	right: auto;
+	top: auto;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	z-index: 10;
+}
+
+body.embed #btn_all {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+body.embed #btn_group {
+	flex: 0 0 auto;
+}
+
+body.embed #divBody {
+	position: absolute;
+	top: var(--otto-toolbar-h, 52px);
+	left: 0;
+	right: 0;
+	bottom: 0;
+	width: 100%;
+	overflow: hidden;
+}
+
+body.embed #content_blocks {
+	position: absolute !important;
+	inset: 0;
+	width: 100% !important;
+	height: 100% !important;
+}
+
+body.embed .blocklyToolboxDiv {
+	width: 160px !important;
+}
+
+body.embed .blocklyTreeLabel {
+	font-size: 14px !important;
+}
+
+body.embed .blocklyToolboxDiv .blocklyTreeRoot [role="treeitem"].blocklyTreeRow {
+	padding: 4px 40px 4px 10px !important;
+}
+
+body.embed .blocklyTreeRow {
+	height: 30px !important;
+	line-height: 26px !important;
+}
+
+body.embed #languageMenu,
+body.embed #btn_example,
+body.embed #btn_term,
+body.embed #btn_search {
+	display: none !important;
+}
+
+body.embed .blocklySvg {
+	width: 100% !important;
+	height: 100% !important;
+}
+
+body.embed .blocklyFlyout,
+body.embed .blocklyToolboxDiv,
+body.embed .blocklyBlockCanvas,
+body.embed .blocklyBubbleCanvas {
+	pointer-events: auto !important;
+}
+
+body.embed .loading {
+	pointer-events: none;
+}
+
+body.embed .loading.is-hidden {
+	display: none !important;
+	opacity: 0 !important;
+	visibility: hidden !important;
+}
