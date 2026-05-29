@@ -16,8 +16,26 @@ export interface BadgeDef {
   iconType: "book" | "code" | "wrench" | "star" | "trophy" | "fire" | "zap";
 }
 
-const STORAGE_KEY = "otto_badges_v1";
+const STORAGE_PREFIX = "otto_badges_v1";
 const KIT_ID_KEY = "otto_kit_id";
+
+const VALID_BADGE_IDS = new Set<string>([
+  "manual-abierto",
+  "primer-codigo",
+  "constructor",
+  "perfeccionista",
+  "pionero",
+  "racha-fuego",
+  "master-code",
+]);
+
+function normalizeKitId(kitId: string): string {
+  return kitId.trim().toUpperCase();
+}
+
+function storageKey(kitId: string): string {
+  return `${STORAGE_PREFIX}_${normalizeKitId(kitId)}`;
+}
 
 export function getSessionKitId(): string | null {
   if (typeof window === "undefined") return null;
@@ -31,21 +49,51 @@ export function getSessionKitId(): string | null {
 export function setSessionKitId(kitId: string): void {
   if (typeof window === "undefined") return;
   try {
-    sessionStorage.setItem(KIT_ID_KEY, kitId);
+    sessionStorage.setItem(KIT_ID_KEY, normalizeKitId(kitId));
   } catch {
     // ignore
   }
 }
 
-async function syncBadgeToServer(kitId: string, badgeId: BadgeId): Promise<void> {
+export function clearSessionKitId(): void {
+  if (typeof window === "undefined") return;
   try {
-    await fetch("/api/estudiante/badges", {
+    sessionStorage.removeItem(KIT_ID_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+function readStore(kitId: string): Set<BadgeId> {
+  if (typeof window === "undefined") return new Set();
+  try {
+    const raw = localStorage.getItem(storageKey(kitId));
+    if (!raw) return new Set();
+    const ids = (JSON.parse(raw) as string[]).filter((id): id is BadgeId => VALID_BADGE_IDS.has(id));
+    return new Set(ids);
+  } catch {
+    return new Set();
+  }
+}
+
+function writeStore(kitId: string, ids: Set<BadgeId>): void {
+  try {
+    localStorage.setItem(storageKey(kitId), JSON.stringify([...ids]));
+  } catch {
+    // private mode or quota error — ignore
+  }
+}
+
+async function syncBadgeToServer(kitId: string, badgeId: BadgeId): Promise<boolean> {
+  try {
+    const res = await fetch("/api/estudiante/badges", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kitId, badgeId }),
+      body: JSON.stringify({ kitId: normalizeKitId(kitId), badgeId }),
     });
+    return res.ok;
   } catch {
-    // offline — localStorage remains cache
+    return false;
   }
 }
 
@@ -108,41 +156,52 @@ export const BADGES: readonly BadgeDef[] = [
   },
 ];
 
-function readStore(): Set<BadgeId> {
-  if (typeof window === "undefined") return new Set();
+/** Carga insignias del servidor y las fusiona en localStorage para el kit actual. */
+export async function hydrateBadgesFromServer(kitId?: string): Promise<BadgeId[]> {
+  const id = kitId ?? getSessionKitId();
+  if (!id) return [];
+
+  const normalized = normalizeKitId(id);
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? new Set(JSON.parse(raw) as BadgeId[]) : new Set();
+    const res = await fetch(`/api/estudiante/badges?kitId=${encodeURIComponent(normalized)}`, {
+      cache: "no-store",
+    });
+    if (res.ok) {
+      const payload = (await res.json()) as { data: { badgeIds: string[] } };
+      const store = readStore(normalized);
+      for (const badgeId of payload.data.badgeIds) {
+        if (VALID_BADGE_IDS.has(badgeId)) store.add(badgeId as BadgeId);
+      }
+      writeStore(normalized, store);
+    }
   } catch {
-    return new Set();
+    // offline — usar cache local
   }
+  return [...readStore(normalized)];
 }
 
-function writeStore(ids: Set<BadgeId>): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...ids]));
-  } catch {
-    // private mode or quota error — ignore
-  }
+export function getUnlockedIds(kitId?: string): BadgeId[] {
+  const id = kitId ?? getSessionKitId();
+  if (!id) return [];
+  return [...readStore(normalizeKitId(id))];
 }
 
-export function getUnlockedIds(): BadgeId[] {
-  return [...readStore()];
-}
-
-export function isUnlocked(id: BadgeId): boolean {
-  return readStore().has(id);
+export function isUnlocked(id: BadgeId, kitId?: string): boolean {
+  const sessionKit = kitId ?? getSessionKitId();
+  if (!sessionKit) return false;
+  return readStore(normalizeKitId(sessionKit)).has(id);
 }
 
 /** Returns true if the badge was newly unlocked this call. */
 export function unlockBadge(id: BadgeId): boolean {
-  const store = readStore();
+  const kitId = getSessionKitId();
+  if (!kitId) return false;
+
+  const normalized = normalizeKitId(kitId);
+  const store = readStore(normalized);
   if (store.has(id)) return false;
   store.add(id);
-  writeStore(store);
-  const kitId = getSessionKitId();
-  if (kitId) {
-    void syncBadgeToServer(kitId, id);
-  }
+  writeStore(normalized, store);
+  void syncBadgeToServer(normalized, id);
   return true;
 }

@@ -2,14 +2,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { setSessionKitId } from "@/lib/badges";
+import { useEffect, useState } from "react";
+import { clearSessionKitId, setSessionKitId } from "@/lib/badges";
 
 export default function EstudiantePage() {
   const router = useRouter();
   const [kitId, setKitId] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    clearSessionKitId();
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,7 +80,7 @@ export default function EstudiantePage() {
                 setKitId(e.target.value);
                 setError("");
               }}
-              placeholder="Escribe tu ID de Kit aquí..."
+              placeholder="Ej: OTTO-0001"
               className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl sm:rounded-[2rem] px-4 sm:px-8 py-4 sm:py-5 min-h-[52px] text-lg sm:text-2xl font-black text-center text-utem-dark outline-none transition-colors tracking-widest"
               autoComplete="off"
               inputMode="text"
@@ -84,7 +88,7 @@ export default function EstudiantePage() {
             />
 
             {error && (
-              <div className="bg-red-100 border-4 border-red-300 rounded-2xl p-4 text-red-700 text-sm font-bold">
+              <div className="bg-red-100 border-4 border-red-300 rounded-2xl p-4 text-red-700 text-sm font-bold leading-relaxed text-left">
                 {error}
               </div>
             )}

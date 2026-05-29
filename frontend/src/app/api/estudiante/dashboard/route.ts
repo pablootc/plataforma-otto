@@ -8,10 +8,13 @@ export async function GET(request: Request) {
 
   const validation = await validateStudentKit(kitId);
   if (!validation.ok) {
-    if (validation.reason === "NOT_FOUND") {
-      return Response.json({ error: "Kit no encontrado" }, { status: 404 });
-    }
-    return Response.json({ error: "Kit no disponible" }, { status: 403 });
+    const messages: Record<string, { status: number; message: string }> = {
+      NOT_FOUND: { status: 404, message: "Kit no encontrado" },
+      NOT_ASSIGNED: { status: 403, message: "Kit no asignado a un curso" },
+      UNAVAILABLE: { status: 403, message: "Kit no disponible" },
+    };
+    const err = messages[validation.reason];
+    return Response.json({ error: err.message }, { status: err.status });
   }
 
   return Response.json({ data: await getStudentDashboard(validation.kitId) });

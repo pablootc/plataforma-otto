@@ -68,6 +68,8 @@ export default function AdminDashboard() {
   const [resourceCategory, setResourceCategory] = useState<string>("Todos");
   const [showProfesorForm, setShowProfesorForm] = useState(false);
   const [profesorForm, setProfesorForm] = useState({ nombre: "", email: "", colegioNombre: "" });
+  const [profesorFormError, setProfesorFormError] = useState("");
+  const [profesorFormSuccess, setProfesorFormSuccess] = useState("");
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -290,16 +292,36 @@ export default function AdminDashboard() {
   };
 
   const handleAddProfesor = async () => {
-    if (!profesorForm.nombre || !profesorForm.email || !profesorForm.colegioNombre) return;
-    await hubApi("/api/hub/profesores", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(profesorForm),
-    });
-    setProfesorForm({ nombre: "", email: "", colegioNombre: "" });
-    setShowProfesorForm(false);
-    await reload();
-    if (view === "dotacion") await reloadDotacion();
+    if (!profesorForm.nombre || !profesorForm.email || !profesorForm.colegioNombre) {
+      setProfesorFormError("Completa nombre, email y colegio.");
+      return;
+    }
+    setProfesorFormError("");
+    setProfesorFormSuccess("");
+    try {
+      const res = await fetch("/api/hub/profesores", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(profesorForm),
+      });
+      if (!res.ok) {
+        const payload = (await res.json()) as { error?: string };
+        setProfesorFormError(payload.error ?? "No se pudo crear el profesor.");
+        return;
+      }
+      setProfesorFormSuccess(
+        `Cuenta creada. El docente ingresa en /profesor con ${profesorForm.email.trim()} y contraseña piloto "profesor".`,
+      );
+      setProfesorForm({ nombre: "", email: "", colegioNombre: "" });
+      await reload();
+      if (view === "dotacion") await reloadDotacion();
+      setTimeout(() => {
+        setShowProfesorForm(false);
+        setProfesorFormSuccess("");
+      }, 4000);
+    } catch {
+      setProfesorFormError("Error de conexión al crear el profesor.");
+    }
   };
 
   const profesoresForColegio = (colegioNombre: string) =>
@@ -1004,28 +1026,47 @@ export default function AdminDashboard() {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-2xl p-6 sm:p-10 max-w-md w-full border-4 border-gray-100">
               <h2 className="font-[var(--font-outfit)] text-2xl font-black mb-6 text-utem-dark">Nuevo profesor</h2>
+              <p className="text-sm text-utem-dark/60 font-medium mb-4">
+                Tras crear la cuenta, asigna al docente a un curso. Acceso en /profesor con contraseña piloto{" "}
+                <span className="font-mono font-bold">profesor</span>.
+              </p>
               <input
                 type="text"
                 placeholder="Nombre completo"
                 value={profesorForm.nombre}
-                onChange={(e) => setProfesorForm({ ...profesorForm, nombre: e.target.value })}
+                onChange={(e) => {
+                  setProfesorForm({ ...profesorForm, nombre: e.target.value });
+                  setProfesorFormError("");
+                }}
                 className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl px-6 py-4 mb-4 font-semibold text-utem-dark outline-none transition-colors"
               />
               <input
                 type="email"
                 placeholder="Email"
                 value={profesorForm.email}
-                onChange={(e) => setProfesorForm({ ...profesorForm, email: e.target.value })}
+                onChange={(e) => {
+                  setProfesorForm({ ...profesorForm, email: e.target.value });
+                  setProfesorFormError("");
+                }}
                 className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl px-6 py-4 mb-4 font-semibold text-utem-dark outline-none transition-colors"
               />
               <input
                 type="text"
                 placeholder="Colegio (nombre exacto)"
                 value={profesorForm.colegioNombre}
-                onChange={(e) => setProfesorForm({ ...profesorForm, colegioNombre: e.target.value })}
+                onChange={(e) => {
+                  setProfesorForm({ ...profesorForm, colegioNombre: e.target.value });
+                  setProfesorFormError("");
+                }}
                 list="hub-colegios-list"
-                className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl px-6 py-4 mb-6 font-semibold text-utem-dark outline-none transition-colors"
+                className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl px-6 py-4 mb-4 font-semibold text-utem-dark outline-none transition-colors"
               />
+              {profesorFormError && (
+                <p className="mb-4 text-sm font-bold text-red-600">{profesorFormError}</p>
+              )}
+              {profesorFormSuccess && (
+                <p className="mb-4 text-sm font-bold text-utem-green leading-relaxed">{profesorFormSuccess}</p>
+              )}
               <datalist id="hub-colegios-list">
                 {colegios.map((c) => (
                   <option key={c.id} value={c.nombre} />
@@ -1037,6 +1078,8 @@ export default function AdminDashboard() {
                   onClick={() => {
                     setShowProfesorForm(false);
                     setProfesorForm({ nombre: "", email: "", colegioNombre: "" });
+                    setProfesorFormError("");
+                    setProfesorFormSuccess("");
                   }}
                   className="flex-1 bg-gray-300 text-utem-dark font-bold px-6 py-3 rounded-2xl hover:bg-gray-400 transition-colors"
                 >

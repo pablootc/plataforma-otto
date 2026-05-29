@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { InnovaDashboardShell, type ShellNavItem } from "@/components/layout/InnovaDashboardShell";
-import { getSessionKitId } from "@/lib/badges";
+import { getSessionKitId, hydrateBadgesFromServer } from "@/lib/badges";
 
 const HomeIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -40,7 +40,9 @@ export default function EstudianteDashboardLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [kitLabel, setKitLabel] = useState<string | null>(null);
+  const isCodigo = pathname.startsWith("/estudiante/dashboard/codigo");
 
   useEffect(() => {
     const kitId = getSessionKitId();
@@ -49,6 +51,7 @@ export default function EstudianteDashboardLayout({
       return;
     }
     setKitLabel(kitId);
+    void hydrateBadgesFromServer(kitId);
   }, [router]);
 
   if (!kitLabel) {
@@ -61,6 +64,13 @@ export default function EstudianteDashboardLayout({
       roleMeta={`Kit: ${kitLabel}`}
       logoutHref="/estudiante"
       navItems={navItems}
+      hideMobileNav={isCodigo}
+      fillViewport={isCodigo}
+      mainClassName={
+        isCodigo
+          ? "flex-1 flex flex-col min-h-0 overflow-hidden pb-0"
+          : undefined
+      }
     >
       {children}
     </InnovaDashboardShell>

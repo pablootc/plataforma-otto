@@ -65,15 +65,18 @@ function resolveLevelProgress(puntaje: number): number {
 
 export async function validateStudentKit(kitId: string): Promise<
   | { ok: true; kitId: string; colegio: string; curso: string; estado: string }
-  | { ok: false; reason: "NOT_FOUND" | "NOT_AVAILABLE" }
+  | { ok: false; reason: "NOT_FOUND" | "NOT_ASSIGNED" | "UNAVAILABLE" }
 > {
   const kit = await prisma.kit.findFirst({
     where: { kitId: kitId.trim().toUpperCase(), eliminado: false },
     include: { curso: { include: { colegio: true } } },
   });
   if (!kit) return { ok: false, reason: "NOT_FOUND" };
+  if (kit.estado === "DISPONIBLE" || !kit.cursoId) {
+    return { ok: false, reason: "NOT_ASSIGNED" };
+  }
   if (!["ASIGNADO", "PRESTADO"].includes(kit.estado)) {
-    return { ok: false, reason: "NOT_AVAILABLE" };
+    return { ok: false, reason: "UNAVAILABLE" };
   }
   return {
     ok: true,

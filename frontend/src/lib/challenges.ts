@@ -1,4 +1,5 @@
 import type { BadgeId } from "./badges";
+import { getSessionKitId } from "./badges";
 
 export interface Challenge {
   id: string;
@@ -14,7 +15,13 @@ export interface Challenge {
   iconType: "zap" | "star" | "fire" | "trophy" | "book" | "wrench" | "code";
 }
 
-const STORAGE_KEY = "otto_challenges_v1";
+const STORAGE_PREFIX = "otto_challenges_v1";
+
+function challengeStorageKey(): string | null {
+  const kitId = getSessionKitId();
+  if (!kitId) return null;
+  return `${STORAGE_PREFIX}_${kitId.trim().toUpperCase()}`;
+}
 
 export const CHALLENGES: readonly Challenge[] = [
   {
@@ -171,8 +178,10 @@ interface ChallengeProgress {
 
 export function loadChallengeProgress(): ChallengeProgress {
   if (typeof window === "undefined") return { completedIds: [] };
+  const key = challengeStorageKey();
+  if (!key) return { completedIds: [] };
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     return raw ? (JSON.parse(raw) as ChallengeProgress) : { completedIds: [] };
   } catch {
     return { completedIds: [] };
@@ -180,11 +189,13 @@ export function loadChallengeProgress(): ChallengeProgress {
 }
 
 export function markChallengeComplete(id: string): void {
+  const key = challengeStorageKey();
+  if (!key) return;
   const p = loadChallengeProgress();
   if (p.completedIds.includes(id)) return;
   p.completedIds.push(id);
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+    localStorage.setItem(key, JSON.stringify(p));
   } catch { /* noop */ }
 }
 

@@ -69,3 +69,38 @@ export async function countTeachers(): Promise<number> {
     where: { rol: "PROFESOR", eliminado: false, estado: "ACTIVO" },
   });
 }
+
+export type ProfesorProfile = {
+  nombre: string;
+  email: string;
+  colegioNombre: string;
+};
+
+export async function validateProfesorLogin(email: string): Promise<
+  | { ok: true; profile: ProfesorProfile }
+  | { ok: false; reason: "NOT_FOUND" | "INACTIVE" | "NOT_PROFESOR" }
+> {
+  const normalized = email.trim().toLowerCase();
+  const user = await prisma.usuario.findFirst({
+    where: { email: normalized, eliminado: false },
+  });
+  if (!user) return { ok: false, reason: "NOT_FOUND" };
+  if (user.rol !== "PROFESOR") return { ok: false, reason: "NOT_PROFESOR" };
+  if (user.estado !== "ACTIVO") return { ok: false, reason: "INACTIVE" };
+  return {
+    ok: true,
+    profile: {
+      nombre: user.nombre,
+      email: user.email,
+      colegioNombre: user.colegioNombre || "—",
+    },
+  };
+}
+
+export async function getProfesorProfile(email: string): Promise<ProfesorProfile | null> {
+  const result = await validateProfesorLogin(email);
+  return result.ok ? result.profile : null;
+}
+
+/** Contraseña piloto compartida hasta integrar auth real. */
+export const PROFESOR_PILOT_PASSWORD = "profesor";

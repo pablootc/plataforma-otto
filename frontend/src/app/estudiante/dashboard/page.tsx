@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getApiData } from "@/lib/api-client";
-import { BADGES, getSessionKitId, getUnlockedIds, type BadgeId } from "@/lib/badges";
+import { BADGES, getSessionKitId, hydrateBadgesFromServer, type BadgeId } from "@/lib/badges";
 import { BadgeIcon } from "@/components/BadgeIcon";
 
 // Professional SVG Icons
@@ -26,6 +26,8 @@ export default function EstudianteDashboard() {
     async function load(): Promise<void> {
       const kitId = getSessionKitId();
       if (!kitId) return;
+      const badges = await hydrateBadgesFromServer(kitId);
+      if (mounted) setUnlockedIds(badges);
       try {
         const response = await getApiData<{ streakPoints: number; buildProgress: number; currentLevel: string; levelProgress: number }>(
           `/api/estudiante/dashboard?kitId=${encodeURIComponent(kitId)}`,
@@ -37,7 +39,6 @@ export default function EstudianteDashboard() {
       }
     }
     void load();
-    setUnlockedIds(getUnlockedIds());
     return () => {
       mounted = false;
     };

@@ -20,6 +20,8 @@ type InnovaDashboardShellProps = {
   logoHref?: string;
   accentRing?: "green" | "innova";
   hideMobileNav?: boolean;
+  mainClassName?: string;
+  fillViewport?: boolean;
 };
 
 export function InnovaDashboardShell({
@@ -31,6 +33,8 @@ export function InnovaDashboardShell({
   logoHref = "/",
   accentRing = "green",
   hideMobileNav = false,
+  mainClassName,
+  fillViewport = false,
 }: InnovaDashboardShellProps) {
   const pathname = usePathname();
   const ringClass =
@@ -50,7 +54,11 @@ export function InnovaDashboardShell({
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 font-[var(--font-inter)] text-utem-dark flex flex-col">
+    <div
+      className={`bg-gray-100 font-[var(--font-inter)] text-utem-dark flex flex-col ${
+        fillViewport ? "h-dvh max-h-dvh overflow-hidden" : "min-h-screen"
+      }`}
+    >
       <nav
         className="bg-white shadow-xl px-3 sm:px-6 py-3 sm:py-4 flex justify-between items-center gap-2 sticky top-0 z-50 border-b-2 border-gray-100 pt-[max(0.75rem,env(safe-area-inset-top))]"
         aria-label="Navegación principal"
@@ -102,7 +110,10 @@ export function InnovaDashboardShell({
       </nav>
 
       <main
-        className={`flex-1 ${hideMobileNav || navItems.length === 0 ? "pb-6" : "pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:pb-6"}`}
+        className={
+          mainClassName ??
+          `flex-1 ${hideMobileNav || navItems.length === 0 ? "pb-6" : "pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:pb-6"}`
+        }
       >
         {children}
       </main>

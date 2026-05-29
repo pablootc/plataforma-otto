@@ -4,8 +4,9 @@ export async function unlockKitBadge(
   kitId: string,
   badgeId: string,
 ): Promise<{ created: boolean }> {
+  const normalized = kitId.trim().toUpperCase();
   const kit = await prisma.kit.findFirst({
-    where: { kitId, eliminado: false },
+    where: { kitId: normalized, eliminado: false },
   });
   if (!kit) {
     return { created: false };
@@ -19,6 +20,22 @@ export async function unlockKitBadge(
   } catch {
     return { created: false };
   }
+}
+
+export async function listKitBadgeIds(kitId: string): Promise<string[]> {
+  const normalized = kitId.trim().toUpperCase();
+  const kit = await prisma.kit.findFirst({
+    where: { kitId: normalized, eliminado: false },
+    select: { id: true },
+  });
+  if (!kit) return [];
+
+  const rows = await prisma.kitInsignia.findMany({
+    where: { kitUuid: kit.id },
+    select: { badgeId: true },
+    orderBy: { desbloqueadoEn: "asc" },
+  });
+  return rows.map((r) => r.badgeId);
 }
 
 export async function countBadgesByKit(kitId: string): Promise<number> {

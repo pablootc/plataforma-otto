@@ -325,15 +325,15 @@ export default function CodigoPage() {
   const pts = mounted ? totalPoints : 0;
 
   return (
-    <div className="w-full h-screen flex flex-col bg-white">
+    <div className="flex flex-col flex-1 min-h-0 w-full bg-white overflow-hidden">
       {/* Header */}
-      <div className="flex-shrink-0 px-4 sm:px-6 lg:px-8 py-3 sm:py-4 border-b border-gray-200 bg-gradient-to-r from-utem-innova/5 to-utem-green/5">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-utem-dark uppercase tracking-tight">
+      <div className="flex-shrink-0 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 border-b border-gray-200 bg-gradient-to-r from-utem-innova/5 to-utem-green/5">
+        <div className="flex items-center justify-between gap-3 sm:gap-4">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-2xl lg:text-3xl font-black text-utem-dark uppercase tracking-tight truncate">
               Zona de Código
             </h1>
-            <p className="text-xs sm:text-sm text-gray-500 font-bold uppercase tracking-widest mt-1">
+            <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500 font-bold uppercase tracking-widest mt-0.5 sm:mt-1 truncate">
               Programación Visual con OttoBlockly
             </p>
           </div>
@@ -341,7 +341,7 @@ export default function CodigoPage() {
           {/* Desafíos toggle */}
           <button
             onClick={() => setPanelOpen(v => !v)}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl font-black text-xs uppercase tracking-widest transition-all shadow-sm min-h-[44px] ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl font-black text-[10px] sm:text-xs uppercase tracking-widest transition-all shadow-sm min-h-[44px] shrink-0 ${
               panelOpen
                 ? "bg-utem-dark text-white shadow-lg"
                 : "bg-white border-2 border-gray-200 text-gray-600 hover:border-utem-dark hover:text-utem-dark"
@@ -364,21 +364,21 @@ export default function CodigoPage() {
       </div>
 
       {/* Body */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex min-h-0 overflow-hidden">
         {/* OttoBlockly iframe */}
-        <div className="flex-1 overflow-hidden">
+        <div className="flex-1 min-w-0 min-h-0 overflow-hidden relative">
           <iframe
             ref={iframeRef}
             title="OttoBlockly - Zona de Código"
             src={OTTOBLOCKLY_SRC}
-            className="w-full h-full border-0"
+            className="absolute inset-0 w-full h-full border-0"
             sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-downloads allow-modals"
           />
         </div>
 
         {/* Challenges panel — desktop side panel */}
         {panelOpen && (
-          <div className="hidden sm:flex w-[360px] xl:w-[400px] flex-shrink-0 h-full">
+          <div className="hidden md:flex w-[min(100%,360px)] xl:w-[400px] flex-shrink-0 min-h-0">
             <ChallengesPanel
               completedIds={completedIds}
               totalPoints={pts}
@@ -395,9 +395,9 @@ export default function CodigoPage() {
 
       {/* Mobile bottom sheet */}
       {panelOpen && (
-        <div className="sm:hidden fixed inset-0 z-40 flex flex-col justify-end">
+        <div className="md:hidden fixed inset-0 z-40 flex flex-col justify-end">
           <div className="absolute inset-0 bg-black/40" onClick={() => setPanelOpen(false)} />
-          <div className="relative bg-white rounded-t-3xl shadow-2xl flex flex-col max-h-[85vh]">
+          <div className="relative bg-white rounded-t-3xl shadow-2xl flex flex-col max-h-[min(85dvh,85vh)] min-h-0">
             <div className="flex items-center justify-center pt-3 pb-1">
               <div className="w-10 h-1 bg-gray-300 rounded-full" />
             </div>
