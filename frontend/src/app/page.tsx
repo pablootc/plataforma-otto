@@ -232,9 +232,7 @@ export default function Home() {
         {/* Big Interactive OTTO Robot */}
         {/* When activePart is selected, we scale up massively and shift to center */}
         <div
-          className={`relative z-[30] flex flex-col items-center transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] ${
-            activePart === "head" ? "origin-top" : "origin-center"
-          }
+          className={`relative z-[30] flex flex-col items-center origin-center transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)]
             ${
               activePart === "head"
                 ? "translate-y-0 scale-[1.08] max-[380px]:scale-100 md:scale-[1.5] lg:scale-[1.72]"
@@ -254,14 +252,15 @@ export default function Home() {
            `}>
              <div 
                onClick={() => handleShellClick("head")}
-               className={`w-64 h-36 rounded-t-[2.5rem] flex items-end justify-center pb-4 transition-all duration-[800ms] cursor-pointer shadow-xl relative preserve-3d overflow-visible
-                 ${ottoColor.bg} 
-                 ${activePart === "head" ? "min-h-[22rem] h-auto rounded-b-[2.5rem] bg-opacity-10 border-4 border-dashed border-gray-400 py-3 pt-4 shadow-none sm:min-h-[23rem] md:min-h-[24rem]" : ""}
-               `}
+               className={`relative cursor-pointer overflow-visible transition-all duration-[800ms] ${
+                 activePart === "head"
+                   ? "flex w-auto min-w-[13.5rem] items-center justify-center rounded-lg border-4 border-dashed border-gray-400 bg-transparent px-3 py-4 shadow-none"
+                   : `flex h-36 w-64 items-end justify-center rounded-t-[2.5rem] pb-4 shadow-xl preserve-3d ${ottoColor.bg}`
+               }`}
              >
                 {/* Interior: placa, tornillos, cables, Nano y HC-SR04 */}
                 <div
-                  className={`absolute inset-0 flex items-start justify-center overflow-visible px-1 pb-2 pt-3 transition-opacity duration-500 max-[380px]:px-0.5 max-[380px]:pt-2 sm:px-4 sm:pb-4 sm:pt-5 ${
+                  className={`absolute inset-0 flex items-center justify-center overflow-visible px-3 transition-opacity duration-500 ${
                     activePart === "head" ? "opacity-100" : "pointer-events-none opacity-0"
                   }`}
                 >
