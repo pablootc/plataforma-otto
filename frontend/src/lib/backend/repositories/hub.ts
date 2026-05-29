@@ -10,6 +10,14 @@ import {
   type HubRecursoDto,
   type HubUsuarioDto,
 } from "../hub-types";
+import type { HubMonitorCreateResult } from "../monitor-types";
+import {
+  buildMonitorLoginUrl,
+  generateMonitorLogin,
+  generateMonitorPassword,
+  hashMonitorPassword,
+  resolveEventoExpiry,
+} from "../monitor-credentials";
 import { listResources } from "./resources";
 import { pushAudit } from "./audit";
 
@@ -336,6 +344,8 @@ export async function listHubEventos(): Promise<HubEventoDto[]> {
     ubicacion: e.ubicacion,
     descripcion: e.descripcion,
     fecha: e.fecha.toISOString(),
+    fechaFin: e.fechaFin?.toISOString(),
+    metaArmadoTotal: e.metaArmadoTotal,
     colegios: e.colegios.map((c) => c.colegioId),
   }));
 }
@@ -345,13 +355,19 @@ export async function createHubEvento(input: {
   ubicacion: string;
   descripcion: string;
   fecha?: string;
+  fechaFin?: string;
+  metaArmadoTotal?: number;
 }): Promise<HubEventoDto> {
+  const fecha = input.fecha ? new Date(input.fecha) : new Date();
+  const fechaFin = input.fechaFin ? new Date(input.fechaFin) : resolveEventoExpiry(fecha);
   const created = await prisma.evento.create({
     data: {
       nombre: input.nombre,
       ubicacion: input.ubicacion,
       descripcion: input.descripcion,
-      fecha: input.fecha ? new Date(input.fecha) : undefined,
+      fecha,
+      fechaFin,
+      metaArmadoTotal: input.metaArmadoTotal ?? 0,
     },
   });
   await pushAudit("hub", `Creación de evento ${created.nombre}`);
@@ -361,7 +377,35 @@ export async function createHubEvento(input: {
     ubicacion: created.ubicacion,
     descripcion: created.descripcion,
     fecha: created.fecha.toISOString(),
+    fechaFin: created.fechaFin?.toISOString(),
+    metaArmadoTotal: created.metaArmadoTotal,
     colegios: [],
+  };
+}
+
+export async function updateHubEvento(
+  id: string,
+  input: { fechaFin?: string; metaArmadoTotal?: number },
+): Promise<HubEventoDto | null> {
+  const existing = await prisma.evento.findUnique({ where: { id } });
+  if (!existing) return null;
+  const updated = await prisma.evento.update({
+    where: { id },
+    data: {
+      fechaFin: input.fechaFin ? new Date(input.fechaFin) : undefined,
+      metaArmadoTotal: input.metaArmadoTotal,
+    },
+    include: { colegios: { select: { colegioId: true } } },
+  });
+  return {
+    id: updated.id,
+    nombre: updated.nombre,
+    ubicacion: updated.ubicacion,
+    descripcion: updated.descripcion,
+    fecha: updated.fecha.toISOString(),
+    fechaFin: updated.fechaFin?.toISOString(),
+    metaArmadoTotal: updated.metaArmadoTotal,
+    colegios: updated.colegios.map((c) => c.colegioId),
   };
 }
 
@@ -410,34 +454,142 @@ export async function listHubMonitores(eventoId: string): Promise<HubMonitorDto[
   const rows = await prisma.monitor.findMany({
     where: { eventoId },
     orderBy: { nombre: "asc" },
+    include: {
+      curso: true,
+      _count: { select: { asistencias: true } },
+    },
   });
+  const now = new Date();
   return rows.map((m) => ({
     id: m.id,
     nombre: m.nombre,
     email: m.email ?? undefined,
     eventoId: m.eventoId,
+    accesoLogin: m.accesoLogin,
+    accesoExpiraEn: m.accesoExpiraEn.toISOString(),
+    accesoActivo: m.accesoPasswordHash != null && m.accesoExpiraEn > now,
+    mesaNumero: m.mesaNumero ?? undefined,
+    cursoId: m.cursoId ?? undefined,
+    cursoNombre: m.curso
+      ? formatCursoNombre(m.curso.grado ?? m.curso.nombre, m.curso.letra)
+      : undefined,
+    metaArmadoIndividual: m.metaArmadoIndividual,
+    kitsArmados: m.kitsArmados,
+    presentesCount: m._count.asistencias,
   }));
+}
+
+async function uniqueMonitorLogin(): Promise<string> {
+  for (let i = 0; i < 10; i++) {
+    const login = generateMonitorLogin();
+    const exists = await prisma.monitor.findUnique({ where: { accesoLogin: login } });
+    if (!exists) return login;
+  }
+  throw new Error("No se pudo generar login único");
+}
+
+function mapMonitorRow(
+  m: {
+    id: string;
+    nombre: string;
+    email: string | null;
+    eventoId: string;
+    accesoLogin: string;
+    accesoPasswordHash: string | null;
+    accesoExpiraEn: Date;
+    mesaNumero: number | null;
+    cursoId: string | null;
+    metaArmadoIndividual: number;
+    kitsArmados: number;
+    curso?: { grado: string | null; letra: string | null; nombre: string } | null;
+    _count?: { asistencias: number };
+  },
+): HubMonitorDto {
+  const now = new Date();
+  return {
+    id: m.id,
+    nombre: m.nombre,
+    email: m.email ?? undefined,
+    eventoId: m.eventoId,
+    accesoLogin: m.accesoLogin,
+    accesoExpiraEn: m.accesoExpiraEn.toISOString(),
+    accesoActivo: m.accesoPasswordHash != null && m.accesoExpiraEn > now,
+    mesaNumero: m.mesaNumero ?? undefined,
+    cursoId: m.cursoId ?? undefined,
+    cursoNombre: m.curso
+      ? formatCursoNombre(m.curso.grado ?? m.curso.nombre, m.curso.letra)
+      : undefined,
+    metaArmadoIndividual: m.metaArmadoIndividual,
+    kitsArmados: m.kitsArmados,
+    presentesCount: m._count?.asistencias ?? 0,
+  };
 }
 
 export async function createHubMonitor(input: {
   eventoId: string;
   nombre: string;
   email?: string;
-}): Promise<HubMonitorDto> {
+  metaArmadoIndividual?: number;
+  origin?: string;
+}): Promise<HubMonitorCreateResult> {
+  const evento = await prisma.evento.findUnique({
+    where: { id: input.eventoId },
+    include: { _count: { select: { monitores: true } } },
+  });
+  if (!evento) throw new Error("Evento no encontrado");
+
+  const accesoLogin = await uniqueMonitorLogin();
+  const password = generateMonitorPassword();
+  const accesoPasswordHash = await hashMonitorPassword(password);
+  const accesoExpiraEn = resolveEventoExpiry(evento.fecha, evento.fechaFin);
+
+  let metaArmadoIndividual = input.metaArmadoIndividual;
+  if (metaArmadoIndividual == null && evento.metaArmadoTotal > 0) {
+    const n = evento._count.monitores + 1;
+    metaArmadoIndividual = Math.max(1, Math.round(evento.metaArmadoTotal / n));
+  }
+
   const created = await prisma.monitor.create({
     data: {
       eventoId: input.eventoId,
       nombre: input.nombre,
       email: input.email ?? null,
+      accesoLogin,
+      accesoPasswordHash,
+      accesoExpiraEn,
+      metaArmadoIndividual: metaArmadoIndividual ?? 0,
     },
+    include: { curso: true, _count: { select: { asistencias: true } } },
   });
   await pushAudit("hub", `Creación de monitor ${created.nombre}`);
+
   return {
-    id: created.id,
-    nombre: created.nombre,
-    email: created.email ?? undefined,
-    eventoId: created.eventoId,
+    monitor: mapMonitorRow(created),
+    acceso: {
+      login: accesoLogin,
+      password,
+      url: buildMonitorLoginUrl(accesoLogin, input.origin),
+      expiraEn: accesoExpiraEn.toISOString(),
+    },
   };
+}
+
+export async function updateHubMonitor(
+  monitorId: string,
+  input: { metaArmadoIndividual?: number; nombre?: string; email?: string },
+): Promise<HubMonitorDto | null> {
+  const existing = await prisma.monitor.findUnique({ where: { id: monitorId } });
+  if (!existing) return null;
+  const updated = await prisma.monitor.update({
+    where: { id: monitorId },
+    data: {
+      metaArmadoIndividual: input.metaArmadoIndividual,
+      nombre: input.nombre,
+      email: input.email,
+    },
+    include: { curso: true, _count: { select: { asistencias: true } } },
+  });
+  return mapMonitorRow(updated);
 }
 
 export async function deleteHubMonitor(id: string): Promise<boolean> {

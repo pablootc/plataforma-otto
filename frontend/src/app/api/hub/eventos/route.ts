@@ -10,6 +10,8 @@ export async function POST(request: Request) {
     ubicacion?: string;
     descripcion?: string;
     fecha?: string;
+    fechaFin?: string;
+    metaArmadoTotal?: number;
   };
   if (!body.nombre || !body.ubicacion || !body.descripcion) {
     return Response.json(
@@ -22,6 +24,8 @@ export async function POST(request: Request) {
     ubicacion: body.ubicacion,
     descripcion: body.descripcion,
     fecha: body.fecha,
+    fechaFin: body.fechaFin,
+    metaArmadoTotal: body.metaArmadoTotal,
   });
   return Response.json({ data: created }, { status: 201 });
 }

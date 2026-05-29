@@ -17,16 +17,27 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  const body = (await request.json()) as { nombre?: string; email?: string };
+  const body = (await request.json()) as {
+    nombre?: string;
+    email?: string;
+    metaArmadoIndividual?: number;
+  };
   if (!body.nombre) {
     return Response.json({ error: "nombre es requerido" }, { status: 400 });
   }
-  const created = await createHubMonitor({
-    eventoId: id,
-    nombre: body.nombre,
-    email: body.email,
-  });
-  return Response.json({ data: created }, { status: 201 });
+  try {
+    const origin = request.headers.get("origin") ?? undefined;
+    const created = await createHubMonitor({
+      eventoId: id,
+      nombre: body.nombre,
+      email: body.email,
+      metaArmadoIndividual: body.metaArmadoIndividual,
+      origin,
+    });
+    return Response.json({ data: created }, { status: 201 });
+  } catch {
+    return Response.json({ error: "Evento no encontrado" }, { status: 404 });
+  }
 }
 
 export async function DELETE(

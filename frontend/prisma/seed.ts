@@ -1,4 +1,11 @@
 import { PrismaClient } from "@prisma/client";
+import { scryptSync, randomBytes } from "crypto";
+
+function hashDemoPassword(password: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const hash = scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${hash}`;
+}
 
 const prisma = new PrismaClient();
 
@@ -90,6 +97,8 @@ async function main() {
       nombre: "Mi Primer Robot — Jornada Piloto",
       ubicacion: "Gimnasio Colegio Piloto Central",
       descripcion: "Entrega de kits y taller introductorio de armado OTTO.",
+      metaArmadoTotal: 5000,
+      fechaFin: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     },
   });
 
@@ -97,13 +106,21 @@ async function main() {
     data: { eventoId: evento.id, colegioId: colegioPiloto.id },
   });
 
+  const demoPasswordHash = hashDemoPassword("DEMO2026");
+
   const monitor = await prisma.monitor.create({
     data: {
       nombre: "Monitor Demo",
       email: "monitor@otto.local",
       eventoId: evento.id,
+      accesoLogin: "mon-demo01",
+      accesoPasswordHash: demoPasswordHash,
+      accesoExpiraEn: evento.fechaFin ?? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      metaArmadoIndividual: 250,
     },
   });
+
+  console.log("Monitor demo: login=mon-demo01 password=DEMO2026");
 
   await prisma.entregaKit.create({
     data: {

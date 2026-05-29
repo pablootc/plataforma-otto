@@ -56,6 +56,8 @@ export interface HubEventoDto {
   ubicacion: string;
   descripcion: string;
   fecha: string;
+  fechaFin?: string;
+  metaArmadoTotal: number;
   colegios: string[];
 }
 
@@ -64,6 +66,15 @@ export interface HubMonitorDto {
   nombre: string;
   email?: string;
   eventoId: string;
+  accesoLogin: string;
+  accesoExpiraEn: string;
+  accesoActivo: boolean;
+  mesaNumero?: number;
+  cursoId?: string;
+  cursoNombre?: string;
+  metaArmadoIndividual: number;
+  kitsArmados: number;
+  presentesCount: number;
 }
 
 export function formatCursoNombre(grado: string, letra?: string | null): string {

@@ -13,6 +13,7 @@ import type {
   HubRecursoDto,
   HubUsuarioDto,
 } from "@/lib/backend/hub-types";
+import type { HubMonitorAccesoDto, HubMonitorCreateResult } from "@/lib/backend/monitor-types";
 
 type View = "colegios" | "eventos" | "monitores" | "recursos" | "dotacion";
 
@@ -41,7 +42,13 @@ export default function AdminDashboard() {
   const [colegioForm, setColegioForm] = useState({ nombre: "", direccion: "" });
 
   const [showEventoForm, setShowEventoForm] = useState(false);
-  const [eventoForm, setEventoForm] = useState({ nombre: "", ubicacion: "", descripcion: "" });
+  const [eventoForm, setEventoForm] = useState({
+    nombre: "",
+    ubicacion: "",
+    descripcion: "",
+    metaArmadoTotal: "5000",
+    fechaFin: "",
+  });
 
   const [showAsignarEventoModal, setShowAsignarEventoModal] = useState(false);
   const [selectedColegioForEvent, setSelectedColegioForEvent] = useState<string | null>(null);
@@ -58,7 +65,15 @@ export default function AdminDashboard() {
   const [selectedEventoId, setSelectedEventoId] = useState<string>("");
   const [monitores, setMonitores] = useState<HubMonitorDto[]>([]);
   const [entregas, setEntregas] = useState<EntregaRow[]>([]);
-  const [monitorForm, setMonitorForm] = useState({ nombre: "", email: "" });
+  const [monitorForm, setMonitorForm] = useState({
+    nombre: "",
+    email: "",
+    metaArmadoIndividual: "",
+  });
+  const [accesoModal, setAccesoModal] = useState<{
+    monitorNombre: string;
+    acceso: HubMonitorAccesoDto;
+  } | null>(null);
   const [entregaForm, setEntregaForm] = useState({ kitId: "", monitorId: "" });
 
   const [profesores, setProfesores] = useState<HubProfesorDto[]>([]);
@@ -179,11 +194,31 @@ export default function AdminDashboard() {
     await hubApi("/api/hub/eventos", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(eventoForm),
+      body: JSON.stringify({
+        nombre: eventoForm.nombre,
+        ubicacion: eventoForm.ubicacion,
+        descripcion: eventoForm.descripcion,
+        metaArmadoTotal: parseInt(eventoForm.metaArmadoTotal, 10) || 0,
+        fechaFin: eventoForm.fechaFin || undefined,
+      }),
     });
-    setEventoForm({ nombre: "", ubicacion: "", descripcion: "" });
+    setEventoForm({
+      nombre: "",
+      ubicacion: "",
+      descripcion: "",
+      metaArmadoTotal: "5000",
+      fechaFin: "",
+    });
     setShowEventoForm(false);
     await reload();
+  };
+
+  const copyText = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // ignore
+    }
   };
 
   const handleDeleteEvento = async (id: string) => {
@@ -254,12 +289,22 @@ export default function AdminDashboard() {
 
   const handleAddMonitor = async () => {
     if (!monitorForm.nombre || !selectedEventoId) return;
-    await hubApi(`/api/hub/eventos/${selectedEventoId}/monitores`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(monitorForm),
-    });
-    setMonitorForm({ nombre: "", email: "" });
+    const result = await hubApi<HubMonitorCreateResult>(
+      `/api/hub/eventos/${selectedEventoId}/monitores`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nombre: monitorForm.nombre,
+          email: monitorForm.email || undefined,
+          metaArmadoIndividual: monitorForm.metaArmadoIndividual
+            ? parseInt(monitorForm.metaArmadoIndividual, 10)
+            : undefined,
+        }),
+      },
+    );
+    setMonitorForm({ nombre: "", email: "", metaArmadoIndividual: "" });
+    setAccesoModal({ monitorNombre: result.monitor.nombre, acceso: result.acceso });
     await reloadMonitores(selectedEventoId);
   };
 
@@ -723,14 +768,34 @@ export default function AdminDashboard() {
                     placeholder="Descripción breve"
                     value={eventoForm.descripcion}
                     onChange={(e) => setEventoForm({ ...eventoForm, descripcion: e.target.value })}
-                    className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-6 font-semibold text-utem-dark outline-none transition-colors resize-none h-24"
+                    className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-4 font-semibold text-utem-dark outline-none transition-colors resize-none h-24"
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="Meta armado total (ej. 5000)"
+                    value={eventoForm.metaArmadoTotal}
+                    onChange={(e) => setEventoForm({ ...eventoForm, metaArmadoTotal: e.target.value })}
+                    className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-4 font-semibold text-utem-dark outline-none transition-colors"
+                  />
+                  <input
+                    type="datetime-local"
+                    value={eventoForm.fechaFin}
+                    onChange={(e) => setEventoForm({ ...eventoForm, fechaFin: e.target.value })}
+                    className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl sm:rounded-[2rem] px-6 py-4 mb-6 font-semibold text-utem-dark outline-none transition-colors"
                   />
                   <div className="flex gap-4">
                     <button
                       type="button"
                       onClick={() => {
                         setShowEventoForm(false);
-                        setEventoForm({ nombre: "", ubicacion: "", descripcion: "" });
+                        setEventoForm({
+                          nombre: "",
+                          ubicacion: "",
+                          descripcion: "",
+                          metaArmadoTotal: "5000",
+                          fechaFin: "",
+                        });
                       }}
                       className="flex-1 bg-gray-300 text-utem-dark font-bold px-6 py-3 rounded-2xl hover:bg-gray-400 transition-colors"
                     >
@@ -759,6 +824,12 @@ export default function AdminDashboard() {
                         </h2>
                         <p className="text-utem-dark/70 font-semibold">📍 {evento.ubicacion}</p>
                         <p className="text-utem-dark/60 mt-3">{evento.descripcion}</p>
+                        <p className="text-sm font-bold text-utem-innova mt-2">
+                          Meta armado: {evento.metaArmadoTotal ?? 0} kits
+                          {evento.fechaFin
+                            ? ` · Expira: ${new Date(evento.fechaFin).toLocaleString("es-CL")}`
+                            : ""}
+                        </p>
                       </div>
                       <button type="button" onClick={() => void handleDeleteEvento(evento.id)} className="ml-4 bg-red-500 text-white font-bold px-4 py-2 rounded-lg hover:bg-red-600 transition-colors">
                         Eliminar
@@ -789,6 +860,61 @@ export default function AdminDashboard() {
         {/* ==================== VISTA MONITORES ==================== */}
         {view === "monitores" && (
           <div className="space-y-6">
+            {accesoModal && (
+              <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-2xl p-6 sm:p-10 max-w-md w-full border-4 border-utem-green/30">
+                  <h2 className="font-[var(--font-outfit)] text-2xl font-black mb-2 text-utem-dark">
+                    Acceso creado
+                  </h2>
+                  <p className="text-sm text-gray-500 mb-6">
+                    Monitor: <strong>{accesoModal.monitorNombre}</strong>. Copia ahora — la contraseña no se
+                    mostrará de nuevo.
+                  </p>
+                  <div className="space-y-3 mb-6 text-sm">
+                    <div className="bg-utem-gray p-3 rounded-xl">
+                      <p className="text-xs font-bold uppercase text-gray-400">Usuario</p>
+                      <p className="font-mono font-black">{accesoModal.acceso.login}</p>
+                    </div>
+                    <div className="bg-utem-gray p-3 rounded-xl">
+                      <p className="text-xs font-bold uppercase text-gray-400">Contraseña</p>
+                      <p className="font-mono font-black">{accesoModal.acceso.password}</p>
+                    </div>
+                    <div className="bg-utem-gray p-3 rounded-xl break-all">
+                      <p className="text-xs font-bold uppercase text-gray-400">Link</p>
+                      <p className="font-mono text-xs">{accesoModal.acceso.url}</p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void copyText(accesoModal.acceso.url)}
+                      className="w-full bg-utem-innova text-white font-bold py-3 rounded-2xl"
+                    >
+                      Copiar link
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void copyText(
+                          `Usuario: ${accesoModal.acceso.login}\nContraseña: ${accesoModal.acceso.password}\nLink: ${accesoModal.acceso.url}`,
+                        )
+                      }
+                      className="w-full bg-utem-green text-white font-bold py-3 rounded-2xl"
+                    >
+                      Copiar todo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAccesoModal(null)}
+                      className="w-full bg-gray-200 font-bold py-3 rounded-2xl"
+                    >
+                      Cerrar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="bg-white rounded-2xl sm:rounded-[2.5rem] shadow-lg p-6 sm:p-8 border-4 border-gray-100">
               <label className="block text-sm font-bold text-utem-innova mb-3 uppercase tracking-widest">Evento</label>
               <select
@@ -804,6 +930,13 @@ export default function AdminDashboard() {
                   ))
                 )}
               </select>
+              {selectedEventoId && (
+                <p className="mt-4 text-sm font-semibold text-utem-dark/70">
+                  Meta evento:{" "}
+                  {eventos.find((e) => e.id === selectedEventoId)?.metaArmadoTotal ?? 0} kits · Armados
+                  reportados: {monitores.reduce((s, m) => s + m.kitsArmados, 0)}
+                </p>
+              )}
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
@@ -824,6 +957,16 @@ export default function AdminDashboard() {
                     onChange={(e) => setMonitorForm({ ...monitorForm, email: e.target.value })}
                     className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl px-5 py-3 font-semibold outline-none transition-colors"
                   />
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="Meta individual armado (ej. 250)"
+                    value={monitorForm.metaArmadoIndividual}
+                    onChange={(e) =>
+                      setMonitorForm({ ...monitorForm, metaArmadoIndividual: e.target.value })
+                    }
+                    className="w-full bg-utem-gray border-4 border-transparent focus:border-utem-innova rounded-2xl px-5 py-3 font-semibold outline-none transition-colors"
+                  />
                   <button
                     type="button"
                     onClick={() => void handleAddMonitor()}
@@ -835,16 +978,63 @@ export default function AdminDashboard() {
                 {monitores.length === 0 ? (
                   <p className="text-gray-400 text-sm italic text-center py-4">No hay monitores en este evento</p>
                 ) : (
-                  <ul className="space-y-2">
-                    {monitores.map((m) => (
-                      <li key={m.id} className="flex justify-between items-center bg-utem-innova/10 p-3 rounded-lg border border-utem-innova/20">
-                        <span className="font-semibold text-utem-dark">{m.nombre}</span>
-                        <button type="button" onClick={() => void handleDeleteMonitor(m.id)} className="text-red-500 hover:text-red-700 font-bold text-sm">
-                          Eliminar
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                      <thead>
+                        <tr className="text-[10px] uppercase tracking-widest text-gray-400">
+                          <th className="py-2 pr-2">Monitor</th>
+                          <th className="py-2 pr-2">Mesa</th>
+                          <th className="py-2 pr-2">Presentes</th>
+                          <th className="py-2 pr-2">Armados</th>
+                          <th className="py-2 pr-2">Acceso</th>
+                          <th className="py-2" />
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {monitores.map((m) => (
+                          <tr key={m.id}>
+                            <td className="py-3 pr-2 font-semibold">{m.nombre}</td>
+                            <td className="py-3 pr-2">{m.mesaNumero ?? "—"}</td>
+                            <td className="py-3 pr-2">{m.presentesCount}</td>
+                            <td className="py-3 pr-2">
+                              {m.kitsArmados}/{m.metaArmadoIndividual || "—"}
+                            </td>
+                            <td className="py-3 pr-2">
+                              <span
+                                className={`text-xs font-bold px-2 py-1 rounded-full ${
+                                  m.accesoActivo
+                                    ? "bg-green-100 text-green-700"
+                                    : "bg-gray-100 text-gray-500"
+                                }`}
+                              >
+                                {m.accesoActivo ? "Activo" : "Expirado"}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void copyText(
+                                    `${window.location.origin}/monitor/login?login=${encodeURIComponent(m.accesoLogin)}`,
+                                  )
+                                }
+                                className="block text-xs text-utem-innova font-bold mt-1"
+                              >
+                                Copiar link
+                              </button>
+                            </td>
+                            <td className="py-3">
+                              <button
+                                type="button"
+                                onClick={() => void handleDeleteMonitor(m.id)}
+                                className="text-red-500 font-bold text-xs"
+                              >
+                                Eliminar
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
               </div>
 

@@ -89,6 +89,8 @@ model Curso {
   profesor    Usuario?      @relation(fields: [profesorId], references: [id])
   kits        Kit[]
   entregas    EntregaKit[]
+  monitores   Monitor[]
+  asistencias AsistenciaEvento[]
 
   @@index([colegioId], map: "idx_cursos_colegio_id")
   @@map("cursos")
@@ -108,6 +110,7 @@ model Kit {
   progresos     ProgresoEstudiante[]
   insignias     KitInsignia[]
   entregas      EntregaKit[]
+  asistencias   AsistenciaEvento[]
 
   @@index([kitId], map: "idx_kits_kit_id")
   @@index([cursoId], map: "idx_kits_curso_id")
@@ -178,16 +181,19 @@ model Recurso {
 }
 
 model Evento {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  legacyId    Int      @unique @default(autoincrement()) @map("legacy_id")
-  nombre      String   @db.VarChar(255)
-  ubicacion   String   @db.VarChar(255)
-  descripcion String   @db.Text
-  fecha       DateTime @default(now()) @db.Timestamptz(6)
-  activo      Boolean  @default(true)
-  colegios    EventoColegio[]
-  monitores   Monitor[]
-  entregas    EntregaKit[]
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  legacyId         Int      @unique @default(autoincrement()) @map("legacy_id")
+  nombre           String   @db.VarChar(255)
+  ubicacion        String   @db.VarChar(255)
+  descripcion      String   @db.Text
+  fecha            DateTime @default(now()) @db.Timestamptz(6)
+  fechaFin         DateTime? @map("fecha_fin") @db.Timestamptz(6)
+  metaArmadoTotal  Int      @default(0) @map("meta_armado_total")
+  activo           Boolean  @default(true)
+  colegios         EventoColegio[]
+  monitores        Monitor[]
+  entregas         EntregaKit[]
+  asistencias      AsistenciaEvento[]
 
   @@map("eventos")
 }
@@ -203,13 +209,22 @@ model EventoColegio {
 }
 
 model Monitor {
-  id       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  legacyId Int      @unique @default(autoincrement()) @map("legacy_id")
-  nombre   String   @db.VarChar(255)
-  email    String?  @db.VarChar(255)
-  eventoId String   @map("evento_id") @db.Uuid
-  evento   Evento   @relation(fields: [eventoId], references: [id], onDelete: Cascade)
-  entregas EntregaKit[]
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  legacyId             Int      @unique @default(autoincrement()) @map("legacy_id")
+  nombre               String   @db.VarChar(255)
+  email                String?  @db.VarChar(255)
+  eventoId             String   @map("evento_id") @db.Uuid
+  accesoLogin          String   @unique @map("acceso_login") @db.VarChar(32)
+  accesoPasswordHash   String?  @map("acceso_password_hash") @db.VarChar(255)
+  accesoExpiraEn       DateTime @map("acceso_expira_en") @db.Timestamptz(6)
+  mesaNumero           Int?     @map("mesa_numero")
+  cursoId              String?  @map("curso_id") @db.Uuid
+  metaArmadoIndividual Int      @default(0) @map("meta_armado_individual")
+  kitsArmados          Int      @default(0) @map("kits_armados")
+  evento               Evento   @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  curso                Curso?   @relation(fields: [cursoId], references: [id])
+  entregas             EntregaKit[]
+  asistencias          AsistenciaEvento[]
 
   @@index([eventoId], map: "idx_monitores_evento_id")
   @@map("monitores")
@@ -230,6 +245,25 @@ model EntregaKit {
   @@index([eventoId], map: "idx_entrega_evento_id")
   @@index([entregadoEn], map: "idx_entrega_entregado_en")
   @@map("entrega_kit")
+}
+
+model AsistenciaEvento {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventoId   String   @map("evento_id") @db.Uuid
+  kitUuid    String   @map("kit_id") @db.Uuid
+  monitorId  String   @map("monitor_id") @db.Uuid
+  cursoId    String   @map("curso_id") @db.Uuid
+  mesaNumero Int      @map("mesa_numero")
+  presenteEn DateTime @default(now()) @map("presente_en") @db.Timestamptz(6)
+  evento     Evento   @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  kit        Kit      @relation(fields: [kitUuid], references: [id])
+  monitor    Monitor  @relation(fields: [monitorId], references: [id])
+  curso      Curso    @relation(fields: [cursoId], references: [id])
+
+  @@unique([eventoId, kitUuid])
+  @@index([monitorId], map: "idx_asistencia_monitor_id")
+  @@index([eventoId], map: "idx_asistencia_evento_id")
+  @@map("asistencia_evento")
 }
 
 model KitInsignia {

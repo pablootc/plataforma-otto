@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { href: "/hub/select", label: "Hub" },
   { href: "/profesor", label: "Profesores" },
   { href: "/estudiante", label: "Estudiantes" },
+  { href: "/monitor/login", label: "Monitores" },
 ] as const;
 
 const SOCIAL_LINKS = [
