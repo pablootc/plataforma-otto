@@ -18,6 +18,20 @@ async function nextKitSeq(): Promise<number> {
   return 1405 + count;
 }
 
+const KIT_ID_PATTERN = /^[A-Za-z0-9-]{3,20}$/;
+
+export function normalizeKitId(raw: string): string {
+  return raw.trim().toUpperCase();
+}
+
+export function isValidKitIdFormat(kitId: string): boolean {
+  return KIT_ID_PATTERN.test(kitId);
+}
+
+export async function suggestHubKitId(): Promise<string> {
+  return `RC-${await nextKitSeq()}`;
+}
+
 function mapKitRow(k: { id: string; kitId: string; estado: string }): HubKitDto {
   return { id: k.id, kitId: k.kitId, estado: k.estado };
 }
@@ -249,15 +263,22 @@ export async function createHubProfesor(input: {
 
 export async function assignKitToCurso(
   cursoId: string,
-  kitId?: string,
+  kitId: string,
 ): Promise<HubKitDto | null> {
+  const externalKitId = normalizeKitId(kitId);
+  if (!externalKitId) {
+    throw new Error("KIT_ID_REQUIRED");
+  }
+  if (!isValidKitIdFormat(externalKitId)) {
+    throw new Error("INVALID_KIT_ID");
+  }
+
   const curso = await prisma.curso.findUnique({
     where: { id: cursoId },
     include: { colegio: true, profesor: true },
   });
   if (!curso) return null;
 
-  const externalKitId = kitId ?? `RC-${await nextKitSeq()}`;
   const existing = await prisma.kit.findFirst({
     where: { kitId: externalKitId, eliminado: false },
   });

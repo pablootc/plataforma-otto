@@ -49,42 +49,152 @@ export async function getAdminMetrics(): Promise<{
   };
 }
 
-export async function getStudentDashboard(): Promise<{
+function resolveNivel(puntaje: number): string {
+  if (puntaje >= 1000) return "Experto";
+  if (puntaje >= 500) return "Avanzado";
+  if (puntaje >= 200) return "Intermedio";
+  return "Explorador";
+}
+
+function resolveLevelProgress(puntaje: number): number {
+  if (puntaje >= 1000) return 100;
+  if (puntaje >= 500) return Math.round(((puntaje - 500) / 500) * 100);
+  if (puntaje >= 200) return Math.round(((puntaje - 200) / 300) * 100);
+  return Math.round((puntaje / 200) * 100);
+}
+
+export async function validateStudentKit(kitId: string): Promise<
+  | { ok: true; kitId: string; colegio: string; curso: string; estado: string }
+  | { ok: false; reason: "NOT_FOUND" | "NOT_AVAILABLE" }
+> {
+  const kit = await prisma.kit.findFirst({
+    where: { kitId: kitId.trim().toUpperCase(), eliminado: false },
+    include: { curso: { include: { colegio: true } } },
+  });
+  if (!kit) return { ok: false, reason: "NOT_FOUND" };
+  if (!["ASIGNADO", "PRESTADO"].includes(kit.estado)) {
+    return { ok: false, reason: "NOT_AVAILABLE" };
+  }
+  return {
+    ok: true,
+    kitId: kit.kitId,
+    colegio: kit.curso?.colegio.nombre ?? kit.colegioNombre,
+    curso: kit.curso?.nombre ?? "—",
+    estado: kit.estado,
+  };
+}
+
+export async function getStudentDashboard(kitId: string): Promise<{
   streakPoints: number;
   buildProgress: number;
   currentLevel: string;
   levelProgress: number;
 }> {
+  const normalized = kitId.trim().toUpperCase();
+  const kit = await prisma.kit.findFirst({
+    where: { kitId: normalized, eliminado: false },
+    include: { progresos: true },
+  });
+  if (!kit) {
+    return { streakPoints: 0, buildProgress: 0, currentLevel: "Explorador", levelProgress: 0 };
+  }
+
+  const progresos = kit.progresos;
+  const completados = progresos.filter((p) => p.estado === "COMPLETADO").length;
+  const totales = progresos.length;
+  const puntaje = progresos.reduce((acc, p) => acc + p.puntaje, 0);
+  const buildProgress = totales > 0 ? Math.round((completados / totales) * 100) : 0;
+  const currentLevel = resolveNivel(puntaje);
+
   return {
-    streakPoints: 1250,
-    buildProgress: 66,
-    currentLevel: "Explorador",
-    levelProgress: 33,
+    streakPoints: puntaje,
+    buildProgress,
+    currentLevel,
+    levelProgress: resolveLevelProgress(puntaje),
   };
 }
 
-export async function getTeacherDashboard(): Promise<{
+export async function getTeacherDashboard(profesorEmail: string): Promise<{
   totalStudents: number;
   averageProgress: number;
   completedChallenges: number;
   activeToday: number;
   students: StudentRow[];
 }> {
+  const email = profesorEmail.trim().toLowerCase();
+  const profesor = await prisma.usuario.findFirst({
+    where: { email, rol: "PROFESOR", eliminado: false },
+  });
+
+  if (!profesor) {
+    return {
+      totalStudents: 0,
+      averageProgress: 0,
+      completedChallenges: 0,
+      activeToday: 0,
+      students: [],
+    };
+  }
+
+  const kits = await prisma.kit.findMany({
+    where: {
+      eliminado: false,
+      curso: { profesorId: profesor.id },
+      estado: { in: ["ASIGNADO", "PRESTADO"] },
+    },
+    include: {
+      curso: true,
+      progresos: true,
+    },
+    orderBy: { kitId: "asc" },
+  });
+
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+
+  let progressSum = 0;
+  let completedChallenges = 0;
+  let activeToday = 0;
+
+  const students: StudentRow[] = kits.map((kit) => {
+    const progresos = kit.progresos;
+    const totales = progresos.length;
+    const completados = progresos.filter((p) => p.estado === "COMPLETADO").length;
+    const puntaje = progresos.reduce((acc, p) => acc + p.puntaje, 0);
+    const pct = totales > 0 ? Math.round((completados / totales) * 100) : 0;
+    progressSum += pct;
+    completedChallenges += completados;
+
+    const lastTs = progresos.reduce<Date | null>((max, p) => {
+      if (!max || p.timestamp > max) return p.timestamp;
+      return max;
+    }, null);
+    const activeTodayKit = progresos.some((p) => p.timestamp >= todayStart);
+    if (activeTodayKit) activeToday += 1;
+
+    let status: StudentRow["status"] = "Inactivo";
+    if (pct >= 100 && totales > 0) status = "Completado";
+    else if (activeTodayKit || (lastTs && lastTs >= new Date(Date.now() - 7 * 24 * 60 * 60 * 1000))) {
+      status = "Activo";
+    }
+
+    return {
+      kitId: kit.kitId,
+      course: kit.curso?.nombre ?? "—",
+      level: resolveNivel(puntaje),
+      points: puntaje,
+      challenges: completados,
+      lastActivity: lastTs ? lastTs.toISOString().slice(0, 10) : "—",
+      status,
+    };
+  });
+
   return {
-    totalStudents: 90,
-    averageProgress: 65,
-    completedChallenges: 234,
-    activeToday: 79,
-    students: [
-      { kitId: "RC-BN-01", course: "6°A", level: "Intermedio", points: 450, challenges: 8, lastActivity: "2026-04-09", status: "Activo" },
-      { kitId: "RC-BN-02", course: "6°A", level: "Avanzado", points: 720, challenges: 12, lastActivity: "2026-04-10", status: "Activo" },
-      { kitId: "RC-BN-03", course: "6°B", level: "Básico", points: 180, challenges: 3, lastActivity: "2026-04-07", status: "Inactivo" },
-      { kitId: "RC-CP-10", course: "6°A", level: "Intermedio", points: 390, challenges: 7, lastActivity: "2026-04-09", status: "Activo" },
-      { kitId: "RC-CP-11", course: "6°B", level: "Avanzado", points: 650, challenges: 11, lastActivity: "2026-04-10", status: "Activo" },
-      { kitId: "RC-CP-12", course: "Taller Extra", level: "Básico", points: 90, challenges: 2, lastActivity: "2026-04-05", status: "Inactivo" },
-      { kitId: "RC-BN-04", course: "6°A", level: "Avanzado", points: 810, challenges: 14, lastActivity: "2026-04-10", status: "Completado" },
-      { kitId: "RC-CP-13", course: "6°B", level: "Intermedio", points: 340, challenges: 6, lastActivity: "2026-04-08", status: "Activo" },
-    ],
+    totalStudents: kits.length,
+    averageProgress: kits.length ? Math.round(progressSum / kits.length) : 0,
+    completedChallenges,
+    activeToday,
+    students,
   };
 }
 

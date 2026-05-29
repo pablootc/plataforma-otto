@@ -1,6 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { InnovaDashboardShell, type ShellNavItem } from "@/components/layout/InnovaDashboardShell";
+import { getSessionKitId } from "@/lib/badges";
 
 const HomeIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -36,10 +39,26 @@ export default function EstudianteDashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const router = useRouter();
+  const [kitLabel, setKitLabel] = useState<string | null>(null);
+
+  useEffect(() => {
+    const kitId = getSessionKitId();
+    if (!kitId) {
+      router.replace("/estudiante");
+      return;
+    }
+    setKitLabel(kitId);
+  }, [router]);
+
+  if (!kitLabel) {
+    return null;
+  }
+
   return (
     <InnovaDashboardShell
       roleLabel="Estudiante"
-      roleMeta="Kit: 0000"
+      roleMeta={`Kit: ${kitLabel}`}
       logoutHref="/estudiante"
       navItems={navItems}
     >

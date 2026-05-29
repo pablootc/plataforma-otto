@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-
+import { setSessionProfesorEmail } from "@/lib/profesor-session";
 export default function ProfesorPage() {
   const router = useRouter();
   const [email, setEmail] = useState("profesor@otto.local");
@@ -15,8 +15,8 @@ export default function ProfesorPage() {
     e.preventDefault();
     setError("");
     if (email === "profesor@otto.local" && password === "profesor") {
-      router.push("/profesor/dashboard");
-    } else {
+      setSessionProfesorEmail(email);
+      router.push("/profesor/dashboard");    } else {
       setError("Credenciales incorrectas. Usa profesor@otto.local / profesor");
     }
   };
