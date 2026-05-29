@@ -4,6 +4,8 @@
 	var isEmbed = /[?&]embed=1(?:&|$)/.test(window.location.search);
 	if (!isEmbed) return;
 
+	var DRAG_FREE = 2;
+
 	try {
 		if (!window.localStorage.lang || window.localStorage.lang === 'en') {
 			window.localStorage.lang = 'es';
@@ -34,15 +36,11 @@
 		}
 	}
 
-	function isDragActive() {
+	function isRealWorkspaceDrag() {
 		if (typeof Blockly === 'undefined') return false;
-		if (Blockly.dragMode_ && Blockly.dragMode_ !== 0) return true;
-		if (Blockly.Flyout && Blockly.Flyout.startFlyout_) return true;
-		try {
-			if (BlocklyDuino && BlocklyDuino.workspace && BlocklyDuino.workspace.isDragging) {
-				return BlocklyDuino.workspace.isDragging();
-			}
-		} catch (e) { /* noop */ }
+		if (Blockly.dragMode_ === DRAG_FREE && Blockly.selected && !Blockly.selected.isInFlyout) {
+			return true;
+		}
 		return false;
 	}
 
@@ -60,6 +58,7 @@
 
 	function terminateStuckDrag() {
 		if (typeof Blockly === 'undefined') return;
+		if (!isRealWorkspaceDrag()) return;
 		try {
 			if (typeof Blockly.terminateDrag_ === 'function') {
 				Blockly.terminateDrag_();
@@ -70,31 +69,36 @@
 			if (BlocklyDuino && BlocklyDuino.workspace && BlocklyDuino.workspace.setResizesEnabled) {
 				BlocklyDuino.workspace.setResizesEnabled(true);
 			}
-			clearFlyoutSelection();
 			if (Blockly.selected && Blockly.selected.removeSelect) {
 				Blockly.selected.removeSelect();
 			}
 		} catch (e) { /* noop */ }
 	}
 
+	function bindFlyoutHoverCleanup() {
+		try {
+			var flyoutEl = document.querySelector('.blocklyFlyout');
+			if (flyoutEl) {
+				flyoutEl.addEventListener('mouseleave', clearFlyoutSelection);
+			}
+		} catch (e) { /* noop */ }
+	}
+
 	function bindDragSafety() {
-		function onPointerUp() {
-			setTimeout(function () {
-				if (isDragActive()) {
-					terminateStuckDrag();
-				} else {
-					clearFlyoutSelection();
-				}
-			}, 0);
+		window.addEventListener('blur', function () {
+			if (isRealWorkspaceDrag()) {
+				terminateStuckDrag();
+			}
+		}, false);
+
+		var divBody = document.getElementById('divBody');
+		if (divBody) {
+			divBody.addEventListener('mouseleave', clearFlyoutSelection, false);
 		}
-		window.addEventListener('mouseup', onPointerUp, false);
-		window.addEventListener('pointerup', onPointerUp, false);
-		window.addEventListener('pointercancel', onPointerUp, false);
-		window.addEventListener('blur', terminateStuckDrag, false);
 	}
 
 	function resizeWorkspace() {
-		if (isDragActive()) return;
+		if (isRealWorkspaceDrag()) return;
 		if (typeof Blockly === 'undefined' || !BlocklyDuino || !BlocklyDuino.workspace) return;
 		try {
 			if (typeof Blockly.svgResize === 'function') {
@@ -115,7 +119,7 @@
 	}
 
 	function debouncedResize() {
-		if (isDragActive()) return;
+		if (isRealWorkspaceDrag()) return;
 		if (resizeTimer) clearTimeout(resizeTimer);
 		resizeTimer = setTimeout(resizeWorkspace, 200);
 	}
@@ -136,6 +140,7 @@
 		onReady: function () {
 			hideLoading();
 			bindDragSafety();
+			bindFlyoutHoverCleanup();
 			bindResizeObservers();
 			window.addEventListener('resize', debouncedResize);
 			scheduleResizeBurst();

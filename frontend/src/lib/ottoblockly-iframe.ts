@@ -58,8 +58,23 @@ export function bindOttoBlocklyResizeObserver(
   };
 }
 
+function isPointerInsideIframe(
+  iframe: HTMLIFrameElement,
+  event: MouseEvent | PointerEvent,
+): boolean {
+  const rect = iframe.getBoundingClientRect();
+  return (
+    event.clientX >= rect.left &&
+    event.clientX <= rect.right &&
+    event.clientY >= rect.top &&
+    event.clientY <= rect.bottom
+  );
+}
+
 export function bindOttoBlocklyDragSafety(iframe: HTMLIFrameElement | null): () => void {
-  const onPointerUp = () => {
+  const onPointerUp = (event: MouseEvent | PointerEvent) => {
+    if (!iframe) return;
+    if (isPointerInsideIframe(iframe, event)) return;
     setTimeout(() => terminateOttoBlocklyDrag(iframe), 0);
   };
   window.addEventListener("mouseup", onPointerUp);

@@ -97,6 +97,15 @@ body.embed .blocklyFlyoutBackground {
 	fill: #e6e6e6 !important;
 }
 
+body.embed .blocklyFlyout .blocklySelected > .blocklyPath {
+	stroke: inherit !important;
+	stroke-width: 1px !important;
+}
+
+body.embed .blocklyFlyout .blocklySelected > .blocklyPathLight {
+	display: block !important;
+}
+
 body.embed .blocklyDraggable {
 	cursor: grab;
 }
